@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Anndando · Mis recuerdos de República Dominicana</title>
+  <link rel="icon" href="icono.png">
+  <link rel="apple-touch-icon" href="icono.png">
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
   <link rel="stylesheet" href="estilos.css">
 </head>
@@ -12,7 +14,7 @@
 
   <aside id="panel">
     <header>
-      <h1>Anndando</h1>
+      <h1><img class="logo" src="logo.webp" alt="Anndando"></h1>
       <p id="contador"></p>
       <button id="btnPerfil" class="perfil" type="button"><img id="miFoto" alt=""><span id="miNombre"></span></button>
     </header>
@@ -52,6 +54,7 @@
 
   <dialog id="dialogoPerfil">
     <form id="formPerfil">
+      <img class="logo" src="logo.webp" alt="Anndando">
       <h2>Tu perfil</h2>
       <label>Tu nombre
         <input id="usuario" required maxlength="24" placeholder="Ej. Jeff" autocomplete="nickname">
