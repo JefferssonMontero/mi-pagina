@@ -1,5 +1,5 @@
 # Anndando
 
-Mis recuerdos de viaje por República Dominicana: mapa 3D, fotos, notas y lugares visitados.
+Mapa 3D de República Dominicana para compartir recuerdos de viaje con un grupo de amigos.
 
-Los datos se guardan solo en el navegador de cada persona.
+Los lugares y fotos se guardan en Supabase y solo los ve quien entra con el código del grupo.

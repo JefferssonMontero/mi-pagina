@@ -1,35 +1,26 @@
 const $ = (id) => document.getElementById(id);
 const ISLA = [[-72.1, 17.45], [-68.25, 20.0]]; // República Dominicana
+// Claves públicas: la privacidad la protegen las reglas de la base de datos
+const SUPABASE_URL = "https://derhuzahmsuezizfjnyh.supabase.co";
+const SUPABASE_KEY = "sb_publishable_y2mgerQTFht_0ocHlaEThQ_jHW1PrtL";
 
+let nube = null;
+let yo = null;          // mi fila en "miembros"
+let miembros = new Map();
 let lugares = [];
 let marcadores = [];
 let mapa = null;
-let db = null;
 let marcando = false;
-let actual = null;      // lugar que se está editando
+let actual = null;
 let fotosActuales = [];
 let procesando = Promise.resolve();
+const enlaces = new Map(); // ruta de foto -> enlace temporal
 
 const avisar = (texto) => { $("aviso").textContent = texto; };
-
-// ---------- Almacenamiento (IndexedDB) ----------
-function abrirDB() {
-  return new Promise((ok, mal) => {
-    const pedido = indexedDB.open("anndando", 1);
-    pedido.onupgradeneeded = () => pedido.result.createObjectStore("lugares", { keyPath: "id" });
-    pedido.onsuccess = () => ok(pedido.result);
-    pedido.onerror = () => mal(pedido.error);
-  });
-}
-
-function operar(modo, accion) {
-  return new Promise((ok, mal) => {
-    const tx = db.transaction("lugares", modo);
-    const pedido = accion(tx.objectStore("lugares"));
-    tx.oncomplete = () => ok(pedido && pedido.result);
-    tx.onerror = tx.onabort = () => mal(tx.error);
-  });
-}
+const revisar = ({ data, error }) => { if (error) throw error; return data; };
+const esMio = (lugar) => !lugar.user_id || (yo && lugar.user_id === yo.user_id);
+const autor = (lugar) => miembros.get(lugar.user_id) || yo || { nombre: "Alguien", foto: CARAS.Perro };
+const frase = (lugar) => `${autor(lugar).nombre} estuvo en ${lugar.nombre}`;
 
 // ---------- Mapa 3D ----------
 function crearMapa() {
@@ -71,9 +62,82 @@ function irA(lugar) {
   if (mapa) mapa.flyTo({ center: [lugar.lng, lugar.lat], zoom: 13, pitch: 60 });
 }
 
-// ---------- Lista y marcadores ----------
-const frase = (lugar) => `${perfil ? perfil.nombre : "Alguien"} estuvo en ${lugar.nombre}`;
+// ---------- Datos compartidos ----------
+async function firmar(rutas) {
+  const faltan = rutas.filter((r) => !(enlaces.get(r)?.vence > Date.now()));
+  if (!faltan.length) return;
+  for (const f of revisar(await nube.storage.from("fotos").createSignedUrls(faltan, 3600))) {
+    if (f.signedUrl) enlaces.set(f.path, { url: f.signedUrl, vence: Date.now() + 50 * 60000 });
+  }
+}
 
+async function cargar() {
+  const sesion = revisar(await nube.auth.getSession()).session;
+  if (!sesion) return;
+  const gente = revisar(await nube.from("miembros").select());
+  miembros = new Map(gente.map((m) => [m.user_id, m]));
+  yo = miembros.get(sesion.user.id) || null;
+  if (!yo) return;
+  const filas = revisar(await nube.from("lugares").select().order("fecha", { ascending: false }));
+  await firmar(filas.flatMap((l) => l.fotos));
+  lugares = filas.map((l) => ({ ...l, rutas: l.fotos, fotos: l.fotos.map((r) => enlaces.get(r)?.url).filter(Boolean) }));
+  mostrarPerfil();
+  pintar();
+}
+
+// Sube las fotos nuevas y guarda el lugar
+async function guardar(lugar, fotos) {
+  const rutas = [];
+  const subidas = [];
+  try {
+    for (const foto of fotos) {
+      if (!foto.startsWith("data:")) {
+        const ruta = (lugar.rutas || []).find((r) => enlaces.get(r)?.url === foto);
+        if (ruta) rutas.push(ruta);
+        continue;
+      }
+      const ruta = `${yo.grupo_id}/${yo.user_id}/${crypto.randomUUID()}.jpg`;
+      const archivo = await (await fetch(foto)).blob();
+      revisar(await nube.storage.from("fotos").upload(ruta, archivo, { contentType: "image/jpeg" }));
+      rutas.push(ruta);
+      subidas.push(ruta);
+    }
+    revisar(await nube.from("lugares").upsert({
+      id: lugar.id, user_id: yo.user_id, grupo_id: yo.grupo_id, nombre: lugar.nombre,
+      fecha: lugar.fecha || null, nota: lugar.nota, lat: lugar.lat, lng: lugar.lng, fotos: rutas,
+    }));
+  } catch (error) {
+    if (subidas.length) await nube.storage.from("fotos").remove(subidas);
+    throw error;
+  }
+  const sobran = (lugar.rutas || []).filter((r) => !rutas.includes(r));
+  if (sobran.length) await nube.storage.from("fotos").remove(sobran);
+}
+
+// Sube los lugares que se habían guardado solo en este navegador
+function subirLocales() {
+  return new Promise((listo) => {
+    const pedido = indexedDB.open("anndando", 1);
+    pedido.onupgradeneeded = () => pedido.result.createObjectStore("lugares", { keyPath: "id" });
+    pedido.onerror = () => listo();
+    pedido.onsuccess = () => {
+      const db = pedido.result;
+      const todos = db.transaction("lugares").objectStore("lugares").getAll();
+      todos.onerror = () => listo();
+      todos.onsuccess = async () => {
+        for (const l of todos.result) {
+          try {
+            await guardar({ ...l, rutas: [] }, l.fotos.slice(0, 12));
+            db.transaction("lugares", "readwrite").objectStore("lugares").delete(l.id);
+          } catch { avisar("Algunos lugares antiguos no se pudieron subir todavía."); }
+        }
+        listo();
+      };
+    };
+  });
+}
+
+// ---------- Lista y marcadores ----------
 function pintar() {
   lugares.sort((a, b) => (b.fecha || "").localeCompare(a.fecha || ""));
   $("contador").textContent = lugares.length === 1 ? "1 lugar visitado" : `${lugares.length} lugares visitados`;
@@ -100,7 +164,7 @@ function pintar() {
     ir.onclick = () => irA(lugar);
 
     const editar = document.createElement("button");
-    editar.textContent = "✏️";
+    editar.textContent = esMio(lugar) ? "✏️" : "👁️";
     editar.setAttribute("aria-label", "Ver o editar " + lugar.nombre);
     editar.onclick = () => abrirFormulario(lugar);
     li.append(ir, editar);
@@ -110,7 +174,7 @@ function pintar() {
       const elemento = document.createElement("div");
       elemento.className = "marcador";
       const cara = document.createElement("img");
-      cara.src = perfil ? perfil.foto : CARAS.Perro;
+      cara.src = autor(lugar).foto;
       cara.alt = "";
       const etiqueta = document.createElement("span");
       etiqueta.textContent = frase(lugar);
@@ -129,14 +193,20 @@ function pintar() {
 
 // ---------- Formulario ----------
 function abrirFormulario(lugar) {
+  if (!yo) return abrirPerfil();
   actual = lugar;
   fotosActuales = [...(lugar.fotos || [])];
   $("formulario").reset();
-  $("tituloForm").textContent = lugar.id ? "Editar recuerdo" : "Nuevo recuerdo";
+  const mio = esMio(lugar);
+  $("tituloForm").textContent = !mio ? frase(lugar) : lugar.id ? "Editar recuerdo" : "Nuevo recuerdo";
   $("nombre").value = lugar.nombre || "";
-  $("fecha").value = lugar.id ? lugar.fecha : hoy();
+  $("fecha").value = lugar.id ? lugar.fecha || "" : hoy();
   $("nota").value = lugar.nota || "";
-  $("btnBorrar").hidden = !lugar.id;
+  for (const id of ["nombre", "fecha", "nota"]) $(id).readOnly = !mio;
+  $("fotos").parentElement.hidden = !mio;
+  $("btnGuardar").hidden = !mio;
+  $("btnBorrar").hidden = !mio || !lugar.id;
+  $("btnCancelar").textContent = mio ? "Cancelar" : "Cerrar";
   pintarFotos();
   $("dialogo").showModal();
 }
@@ -157,7 +227,8 @@ function pintarFotos() {
     quitar.textContent = "×";
     quitar.setAttribute("aria-label", "Quitar foto " + (i + 1));
     quitar.onclick = () => { fotosActuales.splice(i, 1); pintarFotos(); };
-    figura.append(img, quitar);
+    figura.append(img);
+    if (esMio(actual)) figura.append(quitar);
     return figura;
   }));
 }
@@ -196,36 +267,38 @@ $("fotos").onchange = (e) => {
 
 $("formulario").onsubmit = async (e) => {
   e.preventDefault();
+  if (!esMio(actual)) return;
+  $("btnGuardar").disabled = true;
   await procesando;
   const lugar = {
+    ...actual,
     id: actual.id || crypto.randomUUID(),
     nombre: $("nombre").value.trim() || "Sin nombre",
     fecha: $("fecha").value,
     nota: $("nota").value,
-    lat: actual.lat,
-    lng: actual.lng,
-    fotos: fotosActuales,
   };
   try {
-    await operar("readwrite", (s) => s.put(lugar));
-  } catch {
-    alert("No se pudo guardar. Puede que no quede espacio en el navegador.");
-    return;
+    if (fotosActuales.length > 12) throw new Error("máximo");
+    await guardar(lugar, fotosActuales);
+    $("dialogo").close();
+    await cargar();
+    avisar("Recuerdo guardado ✅");
+  } catch (error) {
+    alert(error.message === "máximo" ? "Máximo 12 fotos por lugar." : "No se pudo guardar. Revisa tu conexión.");
   }
-  lugares = lugares.filter((l) => l.id !== lugar.id).concat(lugar);
-  $("dialogo").close();
-  avisar("Recuerdo guardado ✅");
-  pintar();
+  $("btnGuardar").disabled = false;
 };
 
 $("btnCancelar").onclick = () => $("dialogo").close();
 
 $("btnBorrar").onclick = async () => {
   if (!confirm("¿Borrar este lugar con sus fotos y notas?")) return;
-  await operar("readwrite", (s) => s.delete(actual.id));
-  lugares = lugares.filter((l) => l.id !== actual.id);
-  $("dialogo").close();
-  pintar();
+  try {
+    revisar(await nube.from("lugares").delete().eq("id", actual.id));
+    if (actual.rutas?.length) await nube.storage.from("fotos").remove(actual.rutas);
+    $("dialogo").close();
+    await cargar();
+  } catch { alert("No se pudo borrar. Revisa tu conexión."); }
 };
 
 // ---------- Botones ----------
@@ -275,15 +348,7 @@ $("btnIsla").onclick = () => {
 };
 
 // ---------- Perfil ----------
-let perfil = null;
 let fotoElegida = "";
-
-function leerPerfil() {
-  try {
-    const p = JSON.parse(localStorage.getItem("anndando-perfil"));
-    return p && typeof p.nombre === "string" && /^data:image\//.test(p.foto) ? p : null;
-  } catch { return null; }
-}
 
 function elegirFoto(src) {
   fotoElegida = src;
@@ -292,17 +357,22 @@ function elegirFoto(src) {
 }
 
 function mostrarPerfil() {
-  $("btnPerfil").hidden = !perfil;
-  if (!perfil) return;
-  $("miFoto").src = perfil.foto;
-  $("miNombre").textContent = perfil.nombre + " · cambiar";
+  $("btnPerfil").hidden = $("btnInvitar").hidden = !yo;
+  if (!yo) return;
+  $("miFoto").src = yo.foto;
+  $("miNombre").textContent = yo.nombre + " · cambiar";
 }
 
 function abrirPerfil() {
+  if ($("dialogoPerfil").open) return;
   $("formPerfil").reset();
-  $("usuario").value = perfil ? perfil.nombre : "";
-  $("btnCerrarPerfil").hidden = !perfil;
-  elegirFoto(perfil ? perfil.foto : CARAS.Perro);
+  $("errorPerfil").textContent = "";
+  $("usuario").value = yo ? yo.nombre : "";
+  $("campoCodigo").hidden = Boolean(yo);
+  $("codigo").required = !yo;
+  $("codigo").value = new URLSearchParams(location.hash.slice(1)).get("codigo") || "";
+  $("btnCerrarPerfil").hidden = !yo;
+  elegirFoto(yo ? yo.foto : CARAS.Perro);
   $("dialogoPerfil").showModal();
 }
 
@@ -327,41 +397,70 @@ $("fotoPerfil").onchange = async (e) => {
   $("btnEntrar").disabled = false;
 };
 
-$("formPerfil").onsubmit = (e) => {
+$("formPerfil").onsubmit = async (e) => {
   e.preventDefault();
   const nombre = $("usuario").value.trim();
   if (!nombre) return $("usuario").focus();
-  perfil = { nombre, foto: fotoElegida };
-  try { localStorage.setItem("anndando-perfil", JSON.stringify(perfil)); }
-  catch { alert("Este navegador no permite guardar tu perfil."); }
-  $("dialogoPerfil").close();
-  mostrarPerfil();
-  pintar();
+  $("btnEntrar").disabled = true;
+  $("errorPerfil").textContent = "Conectando…";
+  try {
+    if (!revisar(await nube.auth.getSession()).session) revisar(await nube.auth.signInAnonymously());
+    if (yo) {
+      revisar(await nube.from("miembros").update({ nombre, foto: fotoElegida }).eq("user_id", yo.user_id));
+    } else {
+      revisar(await nube.rpc("unirse", { p_codigo: $("codigo").value, p_nombre: nombre, p_foto: fotoElegida }));
+    }
+    await cargar();
+    if (!yo) throw new Error("sin perfil");
+    $("dialogoPerfil").close();
+    await subirLocales();
+    await cargar();
+  } catch (error) {
+    const m = String(error.message || "") + " " + String(error.code || "");
+    $("errorPerfil").textContent = m.includes("codigo_invalido") ? "Ese código de grupo no es correcto."
+      : m.includes("nonymous") ? "Falta activar el acceso anónimo en Supabase."
+      : "No se pudo entrar. Revisa tu conexión.";
+  }
+  $("btnEntrar").disabled = false;
+};
+
+$("btnInvitar").onclick = async () => {
+  let enlace;
+  try {
+    const { codigo } = revisar(await nube.from("grupos").select("codigo").single());
+    enlace = `${location.origin}${location.pathname}#codigo=${codigo}`;
+  } catch { return avisar("No se pudo crear la invitación."); }
+  try { await navigator.clipboard.writeText(enlace); avisar("Enlace de invitación copiado. Envíaselo solo a tus amigos."); }
+  catch { prompt("Copia este enlace:", enlace); }
 };
 
 $("btnPerfil").onclick = abrirPerfil;
 $("btnCerrarPerfil").onclick = () => $("dialogoPerfil").close();
 // Sin perfil no se puede usar la app
-$("dialogoPerfil").addEventListener("cancel", (e) => { if (!perfil) e.preventDefault(); });
-$("dialogoPerfil").addEventListener("close", () => { if (!perfil) abrirPerfil(); });
+$("dialogoPerfil").addEventListener("cancel", (e) => { if (!yo) e.preventDefault(); });
+$("dialogoPerfil").addEventListener("close", () => { if (!yo) abrirPerfil(); });
 
 // ---------- Inicio ----------
+const refrescar = () => {
+  if (yo && !document.hidden && !document.querySelector("dialog[open]")) cargar().catch(() => {});
+};
+setInterval(refrescar, 60000);
+document.addEventListener("visibilitychange", refrescar);
+
 (async () => {
-  perfil = leerPerfil();
-  mostrarPerfil();
-  if (!perfil) abrirPerfil();
   try {
     crearMapa();
   } catch {
     mapa = null;
     avisar("No se pudo cargar el mapa 3D. Revisa tu conexión o prueba otro navegador.");
   }
+  mostrarPerfil();
+  if (!window.supabase) return avisar("No se pudo conectar con el grupo. Revisa tu conexión y recarga.");
+  nube = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   try {
-    db = await abrirDB();
-    lugares = await operar("readonly", (s) => s.getAll());
-    if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+    await cargar();
+    if (!yo) abrirPerfil();
   } catch {
-    avisar("Este navegador no permite guardar datos (¿modo incógnito?).");
+    avisar("No se pudo cargar el grupo. Revisa tu conexión y recarga.");
   }
-  pintar();
 })();

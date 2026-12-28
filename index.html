@@ -4,16 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Anndando · Mis recuerdos de República Dominicana</title>
-  <link rel="icon" href="icono.png?v=5">
+  <link rel="icon" href="icono.png?v=6">
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-  <link rel="stylesheet" href="estilos.css?v=5">
+  <link rel="stylesheet" href="estilos.css?v=6">
 </head>
 <body>
   <div id="mapa" aria-label="Mapa 3D de República Dominicana"></div>
 
   <aside id="panel">
     <header>
-      <h1><img class="logo" src="logo.webp?v=5" alt="Anndando" width="260" height="134" style="max-width:100%;height:auto"></h1>
+      <h1><img class="logo" src="logo.webp?v=6" alt="Anndando" width="260" height="134" style="max-width:100%;height:auto"></h1>
       <p id="contador"></p>
       <button id="btnPerfil" class="perfil" type="button"><img id="miFoto" alt=""><span id="miNombre"></span></button>
     </header>
@@ -22,6 +22,7 @@
       <button id="btnAqui" class="principal">🧭 Guardar donde estoy</button>
       <button id="btnVista">Ver en 2D</button>
       <button id="btnIsla">Ver la isla</button>
+      <button id="btnInvitar">Invitar amigos</button>
     </div>
     <p id="aviso" role="status"></p>
     <ul id="lista"></ul>
@@ -37,7 +38,7 @@
         <input id="fecha" type="date">
       </label>
       <label>Notas
-        <textarea id="nota" rows="4" placeholder="¿Qué quieres recordar?"></textarea>
+        <textarea id="nota" maxlength="5000" rows="4" placeholder="¿Qué quieres recordar?"></textarea>
       </label>
       <label>Fotos
         <input id="fotos" type="file" accept="image/*" multiple>
@@ -53,10 +54,13 @@
 
   <dialog id="dialogoPerfil">
     <form id="formPerfil">
-      <img class="logo" src="logo.webp?v=5" alt="Anndando" width="260" height="134" style="max-width:100%;height:auto">
+      <img class="logo" src="logo.webp?v=6" alt="Anndando" width="260" height="134" style="max-width:100%;height:auto">
       <h2>Tu perfil</h2>
       <label>Tu nombre
         <input id="usuario" required maxlength="24" placeholder="Ej. Jeff" autocomplete="nickname">
+      </label>
+      <label id="campoCodigo">Código del grupo
+        <input id="codigo" maxlength="20" autocomplete="off">
       </label>
       <p class="etiqueta">Elige un animal</p>
       <div id="animales" class="animales"></div>
@@ -65,14 +69,16 @@
       </label>
       <img id="vistaPerfil" class="vista" alt="Foto de perfil elegida">
       <div class="botones">
+        <p id="errorPerfil" role="alert"></p>
         <button type="submit" id="btnEntrar" class="principal">Entrar</button>
         <button type="button" id="btnCerrarPerfil">Cancelar</button>
       </div>
     </form>
   </dialog>
 
-  <script src="avatares.js?v=5"></script>
+  <script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="avatares.js?v=6"></script>
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>
