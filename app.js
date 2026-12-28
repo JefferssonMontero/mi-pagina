@@ -15,6 +15,12 @@ let actual = null;
 let fotosActuales = [];
 let procesando = Promise.resolve();
 const enlaces = new Map(); // ruta de foto -> enlace temporal
+let huella = "";
+let visitas = [];        // provincias tachadas por el grupo
+let geo = null;          // límites de las provincias
+let marcasProv = [];
+const CRITERIOS = [["comida", "Comida"], ["ambiente", "Ambiente"], ["estadia", "Estadía"], ["atracciones", "Atracciones"]];
+let puntos = {};         // estrellas del formulario
 
 let relojAviso;
 const avisar = (texto) => {
@@ -27,45 +33,77 @@ const esMio = (lugar) => !lugar.user_id || (yo && lugar.user_id === yo.user_id);
 const autor = (lugar) => miembros.get(lugar.user_id) || yo || { nombre: "Alguien", foto: CARAS.Perro };
 const frase = (lugar) => `${autor(lugar).nombre} estuvo en ${lugar.nombre}`;
 
-// ---------- Mapa 3D ----------
+// ---------- Mapa 2D ----------
+let satelite = false;
+
 function crearMapa() {
   mapa = new maplibregl.Map({
     container: "mapa",
     style: "https://tiles.openfreemap.org/styles/liberty",
     bounds: ISLA,
-    pitch: 55,
-    maxPitch: 75,
+    pitch: 0,
+    maxPitch: 0,
+    dragRotate: false,
+    pitchWithRotate: false,
+    touchPitch: false,
     minZoom: 5.5,
     maxBounds: [[-79, 14], [-64, 23]],
   });
-  mapa.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
+  mapa.touchZoomRotate.disableRotation();
 
   mapa.on("load", () => {
-    const relieve = {
-      type: "raster-dem",
-      tiles: ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"],
-      encoding: "terrarium",
+    estiloClaro();
+    mapa.addSource("satelite", {
+      type: "raster",
+      tiles: ["https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg"],
       tileSize: 256,
       maxzoom: 14,
-      attribution: "Relieve: Mapzen / AWS Terrain Tiles",
-    };
-    mapa.addSource("relieve", relieve);
-    mapa.addSource("sombras", relieve);
+      attribution: '<a href="https://s2maps.eu">Sentinel-2 cloudless</a> de EOX (datos Copernicus 2016)',
+    });
     const primerTexto = mapa.getStyle().layers.find((c) => c.type === "symbol");
-    mapa.addLayer({ id: "sombras", type: "hillshade", source: "sombras" }, primerTexto && primerTexto.id);
-    mapa.setTerrain({ source: "relieve", exaggeration: 1.8 });
+    mapa.addLayer({ id: "satelite", type: "raster", source: "satelite", layout: { visibility: satelite ? "visible" : "none" } },
+      primerTexto && primerTexto.id);
+    capasProvincias(primerTexto && primerTexto.id);
+    crearIconos();
   });
+  mapa.on("zoom", () => $("mapa").classList.toggle("lejos", mapa.getZoom() < 8.5));
+  $("mapa").classList.add("lejos");
 
   mapa.on("click", (e) => {
-    if (!marcando) return;
+    if (!marcando) {
+      const c = provinciaDe(e.lngLat.lng, e.lngLat.lat);
+      return c ? abrirFicha(c) : cerrarFicha();
+    }
     cambiarMarcado(false);
     abrirFormulario({ lng: e.lngLat.lng, lat: e.lngLat.lat });
   });
 }
 
+// Colores suaves, parecidos a los del mapa del iPhone
+function estiloClaro() {
+  const pintarCapa = (id, propiedad, valor) => {
+    try { mapa.setPaintProperty(id, propiedad, valor); } catch { /* la capa no admite ese color */ }
+  };
+  for (const capa of mapa.getStyle().layers) {
+    const { id, type } = capa;
+    const origen = capa["source-layer"] || "";
+    if (type === "fill-extrusion" || type === "raster") mapa.setLayoutProperty(id, "visibility", "none");
+    else if (type === "background") pintarCapa(id, "background-color", "#f8f6f0");
+    else if (origen === "water" && type === "fill") pintarCapa(id, "fill-color", "#a6d5fa");
+    else if (origen === "waterway" && type === "line") pintarCapa(id, "line-color", "#a6d5fa");
+    else if ((origen === "park" || /wood|grass|park/.test(id)) && type === "fill") pintarCapa(id, "fill-color", "#c9eab4");
+    else if (/residential/.test(id) && type === "fill") pintarCapa(id, "fill-color", "#f1efe9");
+    else if (origen === "transportation" && type === "line" && !/rail|path/.test(id)) {
+      const principal = /motorway|trunk|primary/.test(id);
+      const borde = /casing/.test(id);
+      pintarCapa(id, "line-color", principal ? (borde ? "#e9b949" : "#ffd97a") : (borde ? "#dedbd2" : "#ffffff"));
+    }
+  }
+}
+
 function irA(lugar) {
   mostrarVista("vMapa");
-  if (mapa) mapa.flyTo({ center: [lugar.lng, lugar.lat], zoom: 13, pitch: 60 });
+  if (mapa) mapa.flyTo({ center: [lugar.lng, lugar.lat], zoom: 14, duration: 1800 });
 }
 
 // ---------- Datos compartidos ----------
@@ -87,6 +125,11 @@ async function cargar() {
   const filas = revisar(await nube.from("lugares").select().order("fecha", { ascending: false }));
   await firmar(filas.flatMap((l) => l.fotos));
   lugares = filas.map((l) => ({ ...l, rutas: l.fotos, fotos: l.fotos.map((r) => enlaces.get(r)?.url).filter(Boolean) }));
+  const marcadas = revisar(await nube.from("visitas").select());
+  const nueva = JSON.stringify([gente, filas, marcadas]);
+  if (nueva === huella) return;
+  huella = nueva;
+  visitas = marcadas;
   mostrarPerfil();
   pintar();
 }
@@ -110,7 +153,7 @@ async function guardar(lugar, fotos) {
     }
     revisar(await nube.from("lugares").upsert({
       id: lugar.id, user_id: yo.user_id, grupo_id: yo.grupo_id, nombre: lugar.nombre,
-      fecha: lugar.fecha || null, nota: lugar.nota, lat: lugar.lat, lng: lugar.lng, fotos: rutas,
+      fecha: lugar.fecha || null, nota: lugar.nota, lat: lugar.lat, lng: lugar.lng, fotos: rutas, calificaciones: lugar.calificaciones || {},
     }));
   } catch (error) {
     if (subidas.length) await nube.storage.from("fotos").remove(subidas);
@@ -144,8 +187,6 @@ function subirLocales() {
 }
 
 // ---------- Lista y marcadores ----------
-let amigoElegido = null;
-
 function crear(etiqueta, clase, texto) {
   const el = document.createElement(etiqueta);
   if (clase) el.className = clase;
@@ -177,6 +218,15 @@ function publicacion(lugar) {
   cabeza.append(imagen(autor(lugar).foto, "cara"), texto);
   tarjeta.append(cabeza);
   if (lugar.nota) tarjeta.append(crear("p", "nota", lugar.nota));
+  const notas = CRITERIOS.filter(([k]) => lugar.calificaciones?.[k]);
+  if (notas.length) {
+    const caja = crear("div", "calificaciones");
+    for (const [k, nombre] of notas) {
+      const n = Math.min(5, Math.max(1, Math.round(lugar.calificaciones[k])));
+      caja.append(crear("span", "", nombre), crear("span", "oro", "★".repeat(n) + "☆".repeat(5 - n)));
+    }
+    tarjeta.append(caja);
+  }
   if (lugar.fotos.length) {
     const galeria = crear("div", "galeria");
     galeria.append(...lugar.fotos.map((f) => imagen(f, "", "Foto de " + lugar.nombre)));
@@ -195,26 +245,153 @@ function llenar(id, elementos, vacio) {
   $(id).replaceChildren(...(elementos.length ? elementos : [crear("p", "vacio", vacio)]));
 }
 
-function pintarAmigos() {
-  const amigos = [...miembros.values()].filter((m) => !yo || m.user_id !== yo.user_id);
-  llenar("amigos", amigos.map((m) => {
-    const cuantos = lugares.filter((l) => l.user_id === m.user_id).length;
-    const fila = boton("", () => {
-      amigoElegido = amigoElegido === m.user_id ? null : m.user_id;
-      pintarAmigos();
-    }, "amigo tarjeta");
-    const texto = crear("div");
-    texto.append(crear("strong", "", m.nombre), crear("small", "", cuantos === 1 ? "1 lugar visitado" : `${cuantos} lugares visitados`));
-    fila.append(imagen(m.foto, "cara"), texto);
-    fila.setAttribute("aria-pressed", amigoElegido === m.user_id);
-    return fila;
-  }), "Todavía no hay amigos. Toca «Invitar» y envíales el enlace.");
-  if (amigoElegido && miembros.has(amigoElegido)) {
-    llenar("delAmigo", lugares.filter((l) => l.user_id === amigoElegido).map(publicacion), "Aún no ha marcado lugares.");
-  } else {
-    $("delAmigo").replaceChildren();
+// ---------- Provincias ----------
+const dentroAnillo = (x, y, anillo) => {
+  let dentro = false;
+  for (let i = 0, j = anillo.length - 1; i < anillo.length; j = i++) {
+    const [xi, yi] = anillo[i], [xj, yj] = anillo[j];
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) dentro = !dentro;
+  }
+  return dentro;
+};
+
+function provinciaDe(lng, lat) {
+  for (const f of geo?.features || []) {
+    const g = f.geometry;
+    const partes = g.type === "MultiPolygon" ? g.coordinates : [g.coordinates];
+    if (partes.some((p) => dentroAnillo(lng, lat, p[0]) && !p.slice(1).some((h) => dentroAnillo(lng, lat, h)))) return f.properties.c;
+  }
+  return null;
+}
+
+const conLugar = (c, usuario) => lugares.some((l) => l.user_id === usuario && provinciaDe(l.lng, l.lat) === c);
+const visito = (c, usuario) => visitas.some((v) => v.user_id === usuario && v.provincia === c) || conLugar(c, usuario);
+const misVisitadas = () => (yo ? PROVINCIAS.filter((p) => visito(p.c, yo.user_id)).map((p) => p.c) : []);
+const amigosEn = (c) => [...miembros.values()].filter((m) => m.user_id !== yo?.user_id && visito(c, m.user_id)).map((m) => m.nombre);
+
+async function alternar(c, origen) {
+  if (!yo) return abrirPerfil();
+  const marcada = visitas.some((v) => v.user_id === yo.user_id && v.provincia === c);
+  if (conLugar(c, yo.user_id)) return avisar("Cuenta como visitada porque tienes un lugar guardado allí.");
+  const antes = visitas;
+  visitas = marcada
+    ? visitas.filter((v) => !(v.user_id === yo.user_id && v.provincia === c))
+    : [...visitas, { user_id: yo.user_id, grupo_id: yo.grupo_id, provincia: c }];
+  actualizarProvincias();
+  if (!marcada) celebrar(origen);
+  try {
+    const tabla = nube.from("visitas");
+    revisar(await (marcada
+      ? tabla.delete().eq("user_id", yo.user_id).eq("provincia", c)
+      : tabla.insert({ user_id: yo.user_id, grupo_id: yo.grupo_id, provincia: c })));
+  } catch {
+    visitas = antes;
+    actualizarProvincias();
+    avisar("No se pudo guardar. Revisa tu conexión.");
   }
 }
+
+function celebrar(origen) {
+  if (!origen) return;
+  const { left, top, width, height } = origen.getBoundingClientRect();
+  for (let i = 0; i < 12; i++) {
+    const c = crear("span", "confeti", ["🎉", "✨", "⭐", "🌴"][i % 4]);
+    c.style.left = left + width / 2 + "px";
+    c.style.top = top + height / 2 + "px";
+    c.style.setProperty("--x", Math.cos(i / 12 * 6.28) * 70 + "px");
+    c.style.setProperty("--y", Math.sin(i / 12 * 6.28) * 70 + "px");
+    document.body.append(c);
+    setTimeout(() => c.remove(), 800);
+  }
+}
+
+// La lista se crea una sola vez para que las animaciones se vean
+const filasProv = new Map();
+for (const p of [...PROVINCIAS].sort((a, b) => a.nombre.localeCompare(b.nombre, "es"))) {
+  const li = document.createElement("li");
+  const ver = boton("", () => { irA(p); abrirFicha(p.c); }, "prov");
+  const texto = crear("span", "texto");
+  const extra = crear("small", "", p.dato);
+  texto.append(crear("strong", "", p.nombre), extra);
+  ver.append(crear("span", "icono", p.icono), texto);
+  const check = boton("✓", () => alternar(p.c, check), "check");
+  check.setAttribute("aria-label", "Marcar " + p.nombre + " como visitada");
+  li.append(ver, check);
+  $("listaProv").append(li);
+  filasProv.set(p.c, { li, check, extra, p });
+}
+
+function actualizarProvincias() {
+  const mias = misVisitadas();
+  for (const [c, f] of filasProv) {
+    const si = mias.includes(c);
+    f.li.classList.toggle("hecha", si);
+    f.check.setAttribute("aria-pressed", si);
+    const amigos = amigosEn(c);
+    f.extra.textContent = amigos.length ? `${f.p.dato} · Fue: ${amigos.join(", ")}` : f.p.dato;
+  }
+  const num = $("numProv");
+  if (num.textContent !== String(mias.length)) {
+    num.textContent = mias.length;
+    num.classList.remove("salta");
+    void num.offsetWidth;
+    num.classList.add("salta");
+  }
+  $("barraProg").style.width = (mias.length / 32) * 100 + "%";
+  if (mapa?.getLayer("prov-visitadas")) mapa.setFilter("prov-visitadas", ["in", ["get", "c"], ["literal", mias]]);
+  for (const m of marcasProv) m.elemento.classList.toggle("hecha", mias.includes(m.c));
+  if (!$("ficha").hidden) abrirFicha(Number($("ficha").dataset.c));
+}
+
+function capasProvincias(antesDe) {
+  if (!geo || !mapa || mapa.getLayer("prov-linea")) return;
+  mapa.addSource("provincias", { type: "geojson", data: geo, attribution: "Provincias: jeasoft / geodata-rd" });
+  mapa.addLayer({ id: "prov-visitadas", type: "fill", source: "provincias", filter: ["in", ["get", "c"], ["literal", misVisitadas()]],
+    paint: { "fill-color": "#34c759", "fill-opacity": 0.35 } }, antesDe);
+  mapa.addLayer({ id: "prov-linea", type: "line", source: "provincias",
+    paint: { "line-color": "#8e5bb5", "line-width": 1.4, "line-opacity": 0.85 } }, antesDe);
+}
+
+function crearIconos() {
+  if (marcasProv.length) return;
+  for (const p of PROVINCIAS) {
+    const elemento = crear("button", "simbolo", p.icono);
+    elemento.type = "button";
+    elemento.setAttribute("aria-label", p.nombre);
+    elemento.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (marcando) { cambiarMarcado(false); return abrirFormulario({ lng: p.lng, lat: p.lat }); }
+      abrirFicha(p.c);
+    });
+    new maplibregl.Marker({ element: elemento }).setLngLat([p.lng, p.lat]).addTo(mapa);
+    marcasProv.push({ c: p.c, elemento });
+  }
+  actualizarProvincias();
+}
+
+// Mini ventana de cada provincia
+function abrirFicha(c) {
+  const p = PROVINCIAS.find((x) => x.c === c);
+  if (!p) return;
+  const ficha = $("ficha");
+  const si = misVisitadas().includes(c);
+  const amigos = amigosEn(c);
+  const texto = crear("div", "texto");
+  texto.append(crear("strong", "", p.nombre), crear("small", "", p.dato));
+  if (amigos.length) texto.append(crear("small", "", "Fue: " + amigos.join(", ")));
+  const marcar = boton(si ? "✓ Visitada" : "Marcar visitada", () => alternar(c, marcar), si ? "visitada" : "principal");
+  ficha.replaceChildren(crear("span", "icono", p.icono), texto, boton("×", cerrarFicha, "cerrar"), marcar);
+  ficha.dataset.c = c;
+  ficha.hidden = false;
+}
+
+function cerrarFicha() { $("ficha").hidden = true; }
+
+fetch("provincias.geojson?v=9").then((r) => r.json()).then((datos) => {
+  geo = datos;
+  if (mapa?.getLayer("satelite")) capasProvincias(mapa.getStyle().layers.find((x) => x.type === "symbol")?.id);
+  actualizarProvincias();
+}).catch(() => avisar("No se pudieron cargar las provincias."));
 
 function pintar() {
   lugares.sort((a, b) => (b.fecha || "").localeCompare(a.fecha || ""));
@@ -222,7 +399,7 @@ function pintar() {
   $("contador").textContent = mios.length === 1 ? "1 lugar visitado" : `${mios.length} lugares visitados`;
   llenar("lista", lugares.map(publicacion), "Aún no hay lugares. ¡Comparte el primero!");
   llenar("misLugares", mios.map(publicacion), "Todavía no has marcado lugares.");
-  pintarAmigos();
+  actualizarProvincias();
 
   marcadores.forEach((m) => m.remove());
   marcadores = [];
@@ -248,10 +425,14 @@ function mostrarVista(vista) {
     if (b.dataset.vista === vista) b.setAttribute("aria-current", "page");
     else b.removeAttribute("aria-current");
   }
-  if (vista !== "vMapa" && marcando) cambiarMarcado(false);
+  if (vista !== "vMapa") {
+    cerrarFicha();
+    if (marcando) cambiarMarcado(false);
+  }
 }
 
 for (const b of document.querySelectorAll("nav button")) b.onclick = () => { avisar(""); mostrarVista(b.dataset.vista); };
+$("btnContador").onclick = () => mostrarVista("vProvincias");
 $("btnPublicar").onclick = () => {
   mostrarVista("vMapa");
   avisar("Toca «Marcar en el mapa» o «Estoy aquí».");
@@ -274,8 +455,34 @@ function abrirFormulario(lugar) {
   $("btnGuardar").hidden = !mio;
   $("btnBorrar").hidden = !mio || !lugar.id;
   $("btnCancelar").textContent = mio ? "Cancelar" : "Cerrar";
+  puntos = { ...(lugar.calificaciones || {}) };
+  pintarEstrellas(mio);
+  cerrarFicha();
   pintarFotos();
   $("dialogo").showModal();
+}
+
+function pintarEstrellas(editable) {
+  const caja = $("estrellas");
+  caja.replaceChildren(caja.querySelector("legend"));
+  for (const [clave, nombre] of CRITERIOS) {
+    const fila = crear("div", "fila");
+    const botones = crear("div");
+    for (let n = 1; n <= 5; n++) {
+      const b = boton("★", () => {
+        puntos[clave] = puntos[clave] === n ? 0 : n;
+        [...botones.children].forEach((x, i) => {
+          x.classList.toggle("on", i < puntos[clave]);
+          x.setAttribute("aria-pressed", i < puntos[clave]);
+        });
+      }, "estrella" + (n <= (puntos[clave] || 0) ? " on" : ""));
+      b.setAttribute("aria-label", `${nombre}: ${n} de 5`);
+      b.disabled = !editable;
+      botones.append(b);
+    }
+    fila.append(crear("span", "", nombre), botones);
+    caja.append(fila);
+  }
 }
 
 function hoy() {
@@ -343,6 +550,7 @@ $("formulario").onsubmit = async (e) => {
     nombre: $("nombre").value.trim() || "Sin nombre",
     fecha: $("fecha").value,
     nota: $("nota").value,
+    calificaciones: puntos,
   };
   try {
     if (fotosActuales.length > 12) throw new Error("máximo");
@@ -402,16 +610,15 @@ $("btnAqui").onclick = () => {
   );
 };
 
-let vista3d = true;
-$("btnVista").onclick = () => {
+$("btnCapa").onclick = () => {
   if (!mapa) return;
-  vista3d = !vista3d;
-  $("btnVista").textContent = vista3d ? "Ver en 2D" : "Ver en 3D";
-  mapa.easeTo({ pitch: vista3d ? 55 : 0, bearing: 0 });
+  satelite = !satelite;
+  $("btnCapa").textContent = satelite ? "🗺️ Mapa" : "🛰️ Satélite";
+  if (mapa.getLayer("satelite")) mapa.setLayoutProperty("satelite", "visibility", satelite ? "visible" : "none");
 };
 
 $("btnIsla").onclick = () => {
-  if (mapa) mapa.fitBounds(ISLA, { pitch: vista3d ? 55 : 0, bearing: 0 });
+  if (mapa) mapa.fitBounds(ISLA, { duration: 1200 });
 };
 
 // ---------- Perfil ----------

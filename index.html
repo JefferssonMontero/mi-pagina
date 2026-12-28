@@ -4,20 +4,21 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Anndando · Mis recuerdos de República Dominicana</title>
-  <link rel="icon" href="icono.png?v=7">
+  <link rel="icon" href="icono.png?v=9">
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-  <link rel="stylesheet" href="estilos.css?v=7">
+  <link rel="stylesheet" href="estilos.css?v=9">
 </head>
 <body>
   <header class="barra">
-    <img src="logo.webp?v=7" alt="Anndando" width="92" height="46">
-    <button id="btnInvitar" type="button">➕ Invitar</button>
+    <img src="logo.webp?v=9" alt="Anndando" width="92" height="46">
+    <button id="btnContador" type="button">🏝️ <b id="numProv">0</b>/32 provincias</button>
+    <button id="btnInvitar" type="button">➕<span class="oculto"> Invitar</span></button>
   </header>
 
   <main>
     <div id="mapa" aria-label="Mapa 3D de República Dominicana"></div>
     <div class="acciones solo-mapa">
-      <button id="btnVista">Ver en 2D</button>
+      <button id="btnCapa" type="button">🛰️ Satélite</button>
       <button id="btnIsla">Ver la isla</button>
     </div>
     <div class="acciones abajo solo-mapa">
@@ -33,10 +34,10 @@
       <div id="lista"></div>
     </section>
 
-    <section id="vAmigos" class="vista-app" hidden>
-      <h2>Amigos</h2>
-      <div id="amigos"></div>
-      <div id="delAmigo"></div>
+    <section id="vProvincias" class="vista-app" hidden>
+      <h2>Provincias</h2>
+      <div class="progreso"><div id="barraProg"></div></div>
+      <ul id="listaProv"></ul>
     </section>
 
     <section id="vPerfil" class="vista-app" hidden>
@@ -49,13 +50,15 @@
       <div id="misLugares"></div>
     </section>
 
+    <div id="ficha" hidden></div>
+
     <p id="aviso" role="status"></p>
   </main>
 
   <nav>
     <button type="button" data-vista="vInicio" aria-current="page"><span>🏠</span>Inicio</button>
     <button type="button" data-vista="vMapa"><span>🗺️</span>Mapa</button>
-    <button type="button" data-vista="vAmigos"><span>👥</span>Amigos</button>
+    <button type="button" data-vista="vProvincias"><span>✅</span>Provincias</button>
     <button type="button" data-vista="vPerfil"><span>👤</span>Perfil</button>
   </nav>
 
@@ -71,6 +74,7 @@
       <label>Notas
         <textarea id="nota" maxlength="5000" rows="4" placeholder="¿Qué quieres recordar?"></textarea>
       </label>
+      <fieldset id="estrellas"><legend>Califica tu visita</legend></fieldset>
       <label>Fotos
         <input id="fotos" type="file" accept="image/*" multiple>
       </label>
@@ -85,7 +89,7 @@
 
   <dialog id="dialogoPerfil">
     <form id="formPerfil">
-      <img class="logo" src="logo.webp?v=7" alt="Anndando" width="260" height="134" style="max-width:100%;height:auto">
+      <img class="logo" src="logo.webp?v=9" alt="Anndando" width="260" height="134" style="max-width:100%;height:auto">
       <h2>Tu perfil</h2>
       <label>Tu nombre
         <input id="usuario" required maxlength="24" placeholder="Ej. Jeff" autocomplete="nickname">
@@ -108,8 +112,9 @@
   </dialog>
 
   <script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-  <script src="avatares.js?v=7"></script>
+  <script src="provincias.js?v=9"></script>
+  <script src="avatares.js?v=9"></script>
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script src="app.js?v=7"></script>
+  <script src="app.js?v=9"></script>
 </body>
 </html>

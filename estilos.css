@@ -67,3 +67,74 @@ dialog input, dialog textarea { display: block; width: 100%; margin-top: 4px; pa
 .marcador { display: flex; flex-direction: column; align-items: center; cursor: pointer; }
 .marcador img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 3px solid #1877f2; background: #fff; }
 .marcador span { background: rgba(28,30,33,0.9); color: #fff; font-size: 0.75rem; padding: 2px 8px; border-radius: 10px; white-space: nowrap; }
+
+/* ---------- Animaciones ---------- */
+@keyframes entrar { from { opacity: 0; transform: translateY(18px); } }
+@keyframes aparecer { from { opacity: 0; } }
+@keyframes subir { from { opacity: 0; transform: translateY(60px); } }
+@keyframes rebote { 40% { transform: translateY(-6px) scale(1.2); } 70% { transform: translateY(1px) scale(0.95); } }
+@keyframes pop { from { transform: scale(0); } 70% { transform: scale(1.25); } }
+@keyframes caer { from { opacity: 0; transform: translateY(-40px) scale(0.6); } 70% { transform: translateY(4px) scale(1.05); } }
+
+.vista-app { animation: aparecer 0.25s ease; }
+.vista-app .tarjeta { animation: entrar 0.4s ease both; }
+.vista-app .tarjeta:nth-child(2) { animation-delay: 0.07s; }
+.vista-app .tarjeta:nth-child(3) { animation-delay: 0.14s; }
+.vista-app .tarjeta:nth-child(n+4) { animation-delay: 0.2s; }
+.acciones, #aviso { animation: entrar 0.35s ease; }
+dialog[open] { animation: subir 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.1); }
+dialog[open]::backdrop { animation: aparecer 0.3s; }
+button { transition: transform 0.12s, background-color 0.2s, color 0.2s; }
+button:active { transform: scale(0.95); }
+nav button { position: relative; }
+nav button[aria-current="page"] span { animation: rebote 0.45s ease; }
+.marcador img, .marcador span { animation: caer 0.55s ease both; }
+.portada .miCara { animation: pop 0.45s ease; }
+#insignia { position: absolute; top: 2px; left: calc(50% + 6px); min-width: 19px; padding: 1px 5px; border-radius: 10px; background: #e41e3f; color: #fff; font-size: 0.7rem; line-height: 17px; animation: pop 0.4s ease; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::backdrop { animation: none !important; transition: none !important; }
+}
+
+/* ---------- Provincias y estrellas ---------- */
+.barra { gap: 8px; }
+#btnContador { background: #e7f3ff; color: #1877f2; font-weight: 600; white-space: nowrap; border-radius: 22px; }
+#numProv { display: inline-block; }
+#numProv.salta { animation: rebote 0.5s; }
+@media (max-width: 420px) { .oculto { display: none; } }
+.progreso { height: 10px; background: #dfe1e6; border-radius: 5px; overflow: hidden; margin: 0 4px 10px; }
+#barraProg { width: 0; height: 100%; background: #34c759; transition: width 0.6s; }
+#listaProv { list-style: none; }
+#listaProv li { display: flex; align-items: center; gap: 8px; background: #fff; border-radius: 12px; margin-bottom: 8px; padding: 6px 10px; box-shadow: 0 1px 2px rgba(0,0,0,0.12); transition: background-color 0.4s; }
+#listaProv li.hecha { background: #eafaef; }
+.prov { flex: 1; min-width: 0; display: flex; gap: 10px; align-items: center; text-align: left; background: none; padding: 4px; }
+.prov .icono { font-size: 1.8rem; transition: transform 0.4s; }
+li.hecha .prov .icono { transform: rotate(-10deg) scale(1.15); }
+.prov .texto { min-width: 0; }
+.prov small { display: block; color: #65676b; }
+.prov strong { background: linear-gradient(#34a853, #34a853) left 55% / 0 2px no-repeat; transition: background-size 0.45s, color 0.3s; }
+li.hecha .prov strong { background-size: 100% 2px; color: #2e7d46; }
+.check { flex: none; width: 44px; height: 44px; padding: 0; border-radius: 50%; color: transparent; border: 2px solid #c4c7cc; background: #fff; font-weight: 800; }
+li.hecha .check { background: #34c759; border-color: #34c759; color: #fff; animation: pop 0.45s; }
+.confeti { position: fixed; z-index: 99; pointer-events: none; animation: volar 0.75s ease-out forwards; }
+@keyframes volar { to { transform: translate(var(--x), var(--y)) rotate(200deg); opacity: 0; } }
+.simbolo { min-height: 0; padding: 0; width: 34px; height: 34px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.35); font-size: 19px; line-height: 34px; }
+.simbolo.hecha { background: #d6f5de; box-shadow: 0 0 0 2px #34c759; }
+.simbolo:active { transform: none; }
+.lejos .simbolo { width: 22px; height: 22px; line-height: 22px; font-size: 13px; }
+.lejos .marcador span { display: none; }
+.marcador { z-index: 2; }
+#ficha { position: absolute; z-index: 2; left: 10px; right: 10px; bottom: 88px; max-width: 360px; margin: auto; display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; background: #fff; border-radius: 18px; padding: 12px; box-shadow: 0 6px 24px rgba(0,0,0,0.3); animation: subir 0.3s; }
+#ficha .icono { font-size: 2.4rem; }
+#ficha small { display: block; color: #65676b; }
+#ficha .cerrar { align-self: start; min-height: 32px; padding: 0 10px; border-radius: 50%; }
+#ficha button:last-child { grid-column: 1 / -1; }
+#ficha button.visitada { background: #34c759; color: #fff; font-weight: 600; }
+#estrellas { border: 0; margin-top: 12px; }
+#estrellas legend { font-size: 0.9rem; }
+#estrellas .fila { display: flex; justify-content: space-between; align-items: center; }
+.estrella { background: none; padding: 0; width: 38px; min-height: 40px; font-size: 1.6rem; color: #cfd2d8; }
+.estrella.on { color: #f5b301; animation: pop 0.3s; }
+.estrella:disabled { opacity: 1; cursor: default; }
+.calificaciones { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 2px 14px; padding: 0 12px 12px; font-size: 0.85rem; color: #65676b; }
+.oro { color: #f5b301; letter-spacing: 2px; }
