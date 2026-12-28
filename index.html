@@ -4,29 +4,60 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Anndando · Mis recuerdos de República Dominicana</title>
-  <link rel="icon" href="icono.png?v=6">
+  <link rel="icon" href="icono.png?v=7">
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-  <link rel="stylesheet" href="estilos.css?v=6">
+  <link rel="stylesheet" href="estilos.css?v=7">
 </head>
 <body>
-  <div id="mapa" aria-label="Mapa 3D de República Dominicana"></div>
+  <header class="barra">
+    <img src="logo.webp?v=7" alt="Anndando" width="92" height="46">
+    <button id="btnInvitar" type="button">➕ Invitar</button>
+  </header>
 
-  <aside id="panel">
-    <header>
-      <h1><img class="logo" src="logo.webp?v=6" alt="Anndando" width="260" height="134" style="max-width:100%;height:auto"></h1>
-      <p id="contador"></p>
-      <button id="btnPerfil" class="perfil" type="button"><img id="miFoto" alt=""><span id="miNombre"></span></button>
-    </header>
-    <div class="botones">
-      <button id="btnMarcar" class="principal">📍 Marcar en el mapa</button>
-      <button id="btnAqui" class="principal">🧭 Guardar donde estoy</button>
+  <main>
+    <div id="mapa" aria-label="Mapa 3D de República Dominicana"></div>
+    <div class="acciones solo-mapa">
       <button id="btnVista">Ver en 2D</button>
       <button id="btnIsla">Ver la isla</button>
-      <button id="btnInvitar">Invitar amigos</button>
     </div>
+    <div class="acciones abajo solo-mapa">
+      <button id="btnMarcar" class="principal">📍 Marcar en el mapa</button>
+      <button id="btnAqui" class="principal">🧭 Estoy aquí</button>
+    </div>
+
+    <section id="vInicio" class="vista-app">
+      <div class="tarjeta compartir">
+        <img class="miCara" alt="">
+        <button id="btnPublicar" type="button">¿Dónde estuviste?</button>
+      </div>
+      <div id="lista"></div>
+    </section>
+
+    <section id="vAmigos" class="vista-app" hidden>
+      <h2>Amigos</h2>
+      <div id="amigos"></div>
+      <div id="delAmigo"></div>
+    </section>
+
+    <section id="vPerfil" class="vista-app" hidden>
+      <div class="tarjeta portada">
+        <img id="miFoto" class="miCara" alt="">
+        <h2 id="miNombre"></h2>
+        <p id="contador"></p>
+        <button id="btnPerfil" type="button">✏️ Editar perfil</button>
+      </div>
+      <div id="misLugares"></div>
+    </section>
+
     <p id="aviso" role="status"></p>
-    <ul id="lista"></ul>
-  </aside>
+  </main>
+
+  <nav>
+    <button type="button" data-vista="vInicio" aria-current="page"><span>🏠</span>Inicio</button>
+    <button type="button" data-vista="vMapa"><span>🗺️</span>Mapa</button>
+    <button type="button" data-vista="vAmigos"><span>👥</span>Amigos</button>
+    <button type="button" data-vista="vPerfil"><span>👤</span>Perfil</button>
+  </nav>
 
   <dialog id="dialogo">
     <form id="formulario">
@@ -54,7 +85,7 @@
 
   <dialog id="dialogoPerfil">
     <form id="formPerfil">
-      <img class="logo" src="logo.webp?v=6" alt="Anndando" width="260" height="134" style="max-width:100%;height:auto">
+      <img class="logo" src="logo.webp?v=7" alt="Anndando" width="260" height="134" style="max-width:100%;height:auto">
       <h2>Tu perfil</h2>
       <label>Tu nombre
         <input id="usuario" required maxlength="24" placeholder="Ej. Jeff" autocomplete="nickname">
@@ -77,8 +108,8 @@
   </dialog>
 
   <script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-  <script src="avatares.js?v=6"></script>
+  <script src="avatares.js?v=7"></script>
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>

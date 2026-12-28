@@ -16,7 +16,12 @@ let fotosActuales = [];
 let procesando = Promise.resolve();
 const enlaces = new Map(); // ruta de foto -> enlace temporal
 
-const avisar = (texto) => { $("aviso").textContent = texto; };
+let relojAviso;
+const avisar = (texto) => {
+  $("aviso").textContent = texto;
+  clearTimeout(relojAviso);
+  if (texto) relojAviso = setTimeout(() => { $("aviso").textContent = ""; }, 6000);
+};
 const revisar = ({ data, error }) => { if (error) throw error; return data; };
 const esMio = (lugar) => !lugar.user_id || (yo && lugar.user_id === yo.user_id);
 const autor = (lugar) => miembros.get(lugar.user_id) || yo || { nombre: "Alguien", foto: CARAS.Perro };
@@ -59,6 +64,7 @@ function crearMapa() {
 }
 
 function irA(lugar) {
+  mostrarVista("vMapa");
   if (mapa) mapa.flyTo({ center: [lugar.lng, lugar.lat], zoom: 13, pitch: 60 });
 }
 
@@ -138,58 +144,119 @@ function subirLocales() {
 }
 
 // ---------- Lista y marcadores ----------
-function pintar() {
-  lugares.sort((a, b) => (b.fecha || "").localeCompare(a.fecha || ""));
-  $("contador").textContent = lugares.length === 1 ? "1 lugar visitado" : `${lugares.length} lugares visitados`;
-  $("lista").replaceChildren();
-  marcadores.forEach((m) => m.remove());
-  marcadores = [];
+let amigoElegido = null;
 
-  for (const lugar of lugares) {
-    const li = document.createElement("li");
-    const ir = document.createElement("button");
-    ir.className = "ir";
-    if (lugar.fotos[0]) {
-      const img = document.createElement("img");
-      img.src = lugar.fotos[0];
-      img.alt = "";
-      ir.append(img);
-    }
-    const texto = document.createElement("span");
-    texto.textContent = frase(lugar);
-    const fecha = document.createElement("small");
-    fecha.textContent = lugar.fecha || "Sin fecha";
-    texto.append(fecha);
-    ir.append(texto);
-    ir.onclick = () => irA(lugar);
+function crear(etiqueta, clase, texto) {
+  const el = document.createElement(etiqueta);
+  if (clase) el.className = clase;
+  if (texto !== undefined) el.textContent = texto;
+  return el;
+}
 
-    const editar = document.createElement("button");
-    editar.textContent = esMio(lugar) ? "✏️" : "👁️";
-    editar.setAttribute("aria-label", "Ver o editar " + lugar.nombre);
-    editar.onclick = () => abrirFormulario(lugar);
-    li.append(ir, editar);
-    $("lista").append(li);
+function imagen(src, clase, alt = "") {
+  const img = crear("img", clase);
+  img.src = src;
+  img.alt = alt;
+  img.loading = "lazy";
+  return img;
+}
 
-    if (mapa) {
-      const elemento = document.createElement("div");
-      elemento.className = "marcador";
-      const cara = document.createElement("img");
-      cara.src = autor(lugar).foto;
-      cara.alt = "";
-      const etiqueta = document.createElement("span");
-      etiqueta.textContent = frase(lugar);
-      elemento.append(cara, etiqueta);
-      elemento.addEventListener("click", (e) => {
-        e.stopPropagation();
-        abrirFormulario(lugar);
-      });
-      const marcador = new maplibregl.Marker({ element: elemento, anchor: "bottom" })
-        .setLngLat([lugar.lng, lugar.lat])
-        .addTo(mapa);
-      marcadores.push(marcador);
-    }
+function boton(texto, accion, clase) {
+  const b = crear("button", clase, texto);
+  b.type = "button";
+  b.onclick = accion;
+  return b;
+}
+
+// Publicación de un lugar, como en un muro
+function publicacion(lugar) {
+  const tarjeta = crear("article", "tarjeta");
+  const cabeza = crear("div", "cabeza");
+  const texto = crear("div");
+  texto.append(crear("strong", "", frase(lugar)), crear("small", "", lugar.fecha || "Sin fecha"));
+  cabeza.append(imagen(autor(lugar).foto, "cara"), texto);
+  tarjeta.append(cabeza);
+  if (lugar.nota) tarjeta.append(crear("p", "nota", lugar.nota));
+  if (lugar.fotos.length) {
+    const galeria = crear("div", "galeria");
+    galeria.append(...lugar.fotos.map((f) => imagen(f, "", "Foto de " + lugar.nombre)));
+    tarjeta.append(galeria);
+  }
+  const pie = crear("div", "pie");
+  pie.append(
+    boton("🗺️ Ver en el mapa", () => irA(lugar)),
+    boton(esMio(lugar) ? "✏️ Editar" : "👁️ Ver", () => abrirFormulario(lugar)),
+  );
+  tarjeta.append(pie);
+  return tarjeta;
+}
+
+function llenar(id, elementos, vacio) {
+  $(id).replaceChildren(...(elementos.length ? elementos : [crear("p", "vacio", vacio)]));
+}
+
+function pintarAmigos() {
+  const amigos = [...miembros.values()].filter((m) => !yo || m.user_id !== yo.user_id);
+  llenar("amigos", amigos.map((m) => {
+    const cuantos = lugares.filter((l) => l.user_id === m.user_id).length;
+    const fila = boton("", () => {
+      amigoElegido = amigoElegido === m.user_id ? null : m.user_id;
+      pintarAmigos();
+    }, "amigo tarjeta");
+    const texto = crear("div");
+    texto.append(crear("strong", "", m.nombre), crear("small", "", cuantos === 1 ? "1 lugar visitado" : `${cuantos} lugares visitados`));
+    fila.append(imagen(m.foto, "cara"), texto);
+    fila.setAttribute("aria-pressed", amigoElegido === m.user_id);
+    return fila;
+  }), "Todavía no hay amigos. Toca «Invitar» y envíales el enlace.");
+  if (amigoElegido && miembros.has(amigoElegido)) {
+    llenar("delAmigo", lugares.filter((l) => l.user_id === amigoElegido).map(publicacion), "Aún no ha marcado lugares.");
+  } else {
+    $("delAmigo").replaceChildren();
   }
 }
+
+function pintar() {
+  lugares.sort((a, b) => (b.fecha || "").localeCompare(a.fecha || ""));
+  const mios = lugares.filter(esMio);
+  $("contador").textContent = mios.length === 1 ? "1 lugar visitado" : `${mios.length} lugares visitados`;
+  llenar("lista", lugares.map(publicacion), "Aún no hay lugares. ¡Comparte el primero!");
+  llenar("misLugares", mios.map(publicacion), "Todavía no has marcado lugares.");
+  pintarAmigos();
+
+  marcadores.forEach((m) => m.remove());
+  marcadores = [];
+  if (!mapa) return;
+  for (const lugar of lugares) {
+    const elemento = crear("div", "marcador");
+    elemento.append(imagen(autor(lugar).foto), crear("span", "", frase(lugar)));
+    elemento.addEventListener("click", (e) => {
+      e.stopPropagation();
+      abrirFormulario(lugar);
+    });
+    marcadores.push(new maplibregl.Marker({ element: elemento, anchor: "bottom" })
+      .setLngLat([lugar.lng, lugar.lat])
+      .addTo(mapa));
+  }
+}
+
+// ---------- Pestañas ----------
+function mostrarVista(vista) {
+  for (const s of document.querySelectorAll(".vista-app")) s.hidden = s.id !== vista;
+  for (const el of document.querySelectorAll(".solo-mapa")) el.hidden = vista !== "vMapa";
+  for (const b of document.querySelectorAll("nav button")) {
+    if (b.dataset.vista === vista) b.setAttribute("aria-current", "page");
+    else b.removeAttribute("aria-current");
+  }
+  if (vista !== "vMapa" && marcando) cambiarMarcado(false);
+}
+
+for (const b of document.querySelectorAll("nav button")) b.onclick = () => { avisar(""); mostrarVista(b.dataset.vista); };
+$("btnPublicar").onclick = () => {
+  mostrarVista("vMapa");
+  avisar("Toca «Marcar en el mapa» o «Estoy aquí».");
+};
+mostrarVista("vInicio");
 
 // ---------- Formulario ----------
 function abrirFormulario(lugar) {
@@ -357,10 +424,10 @@ function elegirFoto(src) {
 }
 
 function mostrarPerfil() {
-  $("btnPerfil").hidden = $("btnInvitar").hidden = !yo;
+  $("btnInvitar").hidden = !yo;
   if (!yo) return;
-  $("miFoto").src = yo.foto;
-  $("miNombre").textContent = yo.nombre + " · cambiar";
+  for (const img of document.querySelectorAll(".miCara")) img.src = yo.foto;
+  $("miNombre").textContent = yo.nombre;
 }
 
 function abrirPerfil() {
