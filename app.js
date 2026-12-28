@@ -72,6 +72,8 @@ function irA(lugar) {
 }
 
 // ---------- Lista y marcadores ----------
+const frase = (lugar) => `${perfil ? perfil.nombre : "Alguien"} estuvo en ${lugar.nombre}`;
+
 function pintar() {
   lugares.sort((a, b) => (b.fecha || "").localeCompare(a.fecha || ""));
   $("contador").textContent = lugares.length === 1 ? "1 lugar visitado" : `${lugares.length} lugares visitados`;
@@ -90,7 +92,7 @@ function pintar() {
       ir.append(img);
     }
     const texto = document.createElement("span");
-    texto.textContent = lugar.nombre;
+    texto.textContent = frase(lugar);
     const fecha = document.createElement("small");
     fecha.textContent = lugar.fecha || "Sin fecha";
     texto.append(fecha);
@@ -105,13 +107,21 @@ function pintar() {
     $("lista").append(li);
 
     if (mapa) {
-      const marcador = new maplibregl.Marker({ color: "#e11d48" })
-        .setLngLat([lugar.lng, lugar.lat])
-        .addTo(mapa);
-      marcador.getElement().addEventListener("click", (e) => {
+      const elemento = document.createElement("div");
+      elemento.className = "marcador";
+      const cara = document.createElement("img");
+      cara.src = perfil ? perfil.foto : CARAS.Perro;
+      cara.alt = "";
+      const etiqueta = document.createElement("span");
+      etiqueta.textContent = frase(lugar);
+      elemento.append(cara, etiqueta);
+      elemento.addEventListener("click", (e) => {
         e.stopPropagation();
         abrirFormulario(lugar);
       });
+      const marcador = new maplibregl.Marker({ element: elemento, anchor: "bottom" })
+        .setLngLat([lugar.lng, lugar.lat])
+        .addTo(mapa);
       marcadores.push(marcador);
     }
   }
@@ -153,12 +163,12 @@ function pintarFotos() {
 }
 
 // Reduce las fotos para que no llenen el almacenamiento
-function reducir(archivo) {
+function reducir(archivo, maximo = 1280) {
   return new Promise((ok, mal) => {
     const url = URL.createObjectURL(archivo);
     const img = new Image();
     img.onload = () => {
-      const escala = Math.min(1, 1280 / Math.max(img.width, img.height));
+      const escala = Math.min(1, maximo / Math.max(img.width, img.height));
       const lienzo = document.createElement("canvas");
       lienzo.width = Math.round(img.width * escala);
       lienzo.height = Math.round(img.height * escala);
@@ -264,39 +274,82 @@ $("btnIsla").onclick = () => {
   if (mapa) mapa.fitBounds(ISLA, { pitch: vista3d ? 55 : 0, bearing: 0 });
 };
 
-// ---------- Copia de seguridad ----------
-$("btnExportar").onclick = () => {
-  const enlace = document.createElement("a");
-  enlace.href = URL.createObjectURL(new Blob([JSON.stringify(lugares)], { type: "application/json" }));
-  enlace.download = `anndando-copia-${hoy()}.json`;
-  enlace.click();
-  setTimeout(() => URL.revokeObjectURL(enlace.href), 1000);
-};
+// ---------- Perfil ----------
+let perfil = null;
+let fotoElegida = "";
 
-const esValido = (l) =>
-  l && typeof l.id === "string" && typeof l.nombre === "string" &&
-  Number.isFinite(l.lat) && Math.abs(l.lat) <= 90 &&
-  Number.isFinite(l.lng) && Math.abs(l.lng) <= 180 &&
-  Array.isArray(l.fotos) && l.fotos.every((f) => typeof f === "string" && f.startsWith("data:image/"));
+function leerPerfil() {
+  try {
+    const p = JSON.parse(localStorage.getItem("anndando-perfil"));
+    return p && typeof p.nombre === "string" && /^data:image\//.test(p.foto) ? p : null;
+  } catch { return null; }
+}
 
-$("importar").onchange = async (e) => {
+function elegirFoto(src) {
+  fotoElegida = src;
+  $("vistaPerfil").src = src;
+  for (const b of $("animales").children) b.setAttribute("aria-pressed", CARAS[b.title] === src);
+}
+
+function mostrarPerfil() {
+  $("btnPerfil").hidden = !perfil;
+  if (!perfil) return;
+  $("miFoto").src = perfil.foto;
+  $("miNombre").textContent = perfil.nombre + " · cambiar";
+}
+
+function abrirPerfil() {
+  $("formPerfil").reset();
+  $("usuario").value = perfil ? perfil.nombre : "";
+  $("btnCerrarPerfil").hidden = !perfil;
+  elegirFoto(perfil ? perfil.foto : CARAS.Perro);
+  $("dialogoPerfil").showModal();
+}
+
+for (const [nombre, src] of Object.entries(CARAS)) {
+  const boton = document.createElement("button");
+  boton.type = "button";
+  boton.title = nombre;
+  const img = document.createElement("img");
+  img.src = src;
+  img.alt = nombre;
+  boton.append(img);
+  boton.onclick = () => { $("fotoPerfil").value = ""; elegirFoto(src); };
+  $("animales").append(boton);
+}
+
+$("fotoPerfil").onchange = async (e) => {
   const archivo = e.target.files[0];
   if (!archivo) return;
-  try {
-    const datos = JSON.parse(await archivo.text());
-    if (!Array.isArray(datos) || !datos.every(esValido)) throw new Error("archivo no válido");
-    await operar("readwrite", (s) => { datos.forEach((l) => s.put(l)); });
-    lugares = await operar("readonly", (s) => s.getAll());
-    pintar();
-    avisar(`Copia restaurada: ${datos.length} lugar(es).`);
-  } catch {
-    avisar("Ese archivo no es una copia válida de Anndando.");
-  }
-  e.target.value = "";
+  $("btnEntrar").disabled = true;
+  try { elegirFoto(await reducir(archivo, 256)); }
+  catch { alert("No se pudo leer esa foto."); }
+  $("btnEntrar").disabled = false;
 };
+
+$("formPerfil").onsubmit = (e) => {
+  e.preventDefault();
+  const nombre = $("usuario").value.trim();
+  if (!nombre) return $("usuario").focus();
+  perfil = { nombre, foto: fotoElegida };
+  try { localStorage.setItem("anndando-perfil", JSON.stringify(perfil)); }
+  catch { alert("Este navegador no permite guardar tu perfil."); }
+  $("dialogoPerfil").close();
+  mostrarPerfil();
+  pintar();
+};
+
+$("btnPerfil").onclick = abrirPerfil;
+$("btnCerrarPerfil").onclick = () => $("dialogoPerfil").close();
+// Sin perfil no se puede usar la app
+$("dialogoPerfil").addEventListener("cancel", (e) => { if (!perfil) e.preventDefault(); });
+$("dialogoPerfil").addEventListener("close", () => { if (!perfil) abrirPerfil(); });
 
 // ---------- Inicio ----------
 (async () => {
+  perfil = leerPerfil();
+  mostrarPerfil();
+  if (!perfil) abrirPerfil();
   try {
     crearMapa();
   } catch {
