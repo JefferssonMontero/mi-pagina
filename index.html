@@ -4,13 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Anndando · Mis recuerdos de República Dominicana</title>
-  <link rel="icon" href="icono.png?v=11">
+  <link rel="icon" href="icono.png?v=12">
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-  <link rel="stylesheet" href="estilos.css?v=11">
+  <link rel="stylesheet" href="estilos.css?v=12">
 </head>
 <body>
   <header class="barra">
-    <img src="logo.webp?v=11" alt="Anndando" width="92" height="46">
+    <img src="logo.webp?v=12" alt="Anndando" width="92" height="46">
     <button id="btnContador" type="button">🏝️ <b id="numProv">0</b>/32 provincias</button>
     <button id="btnInvitar" type="button">➕<span class="oculto"> Invitar</span></button>
   </header>
@@ -22,6 +22,10 @@
     </div>
 
     <section id="vInicio" class="vista-app">
+      <div class="tarjeta visitados">
+        <h3>Lugares visitados</h3>
+        <div id="historias"></div>
+      </div>
       <div class="tarjeta compartir">
         <img class="miCara" alt="">
         <button id="btnPublicar" type="button">¿Dónde estuviste?</button>
@@ -99,12 +103,12 @@
 
   <dialog id="dialogoPerfil">
     <form id="formPerfil">
-      <img class="logo" src="logo.webp?v=11" alt="Anndando" width="260" height="134" style="max-width:100%;height:auto">
+      <img class="logo" src="logo.webp?v=12" alt="Anndando" width="260" height="134" style="max-width:100%;height:auto">
       <h2>Tu perfil</h2>
       <label>Tu nombre
         <input id="usuario" required maxlength="24" placeholder="Ej. Jeff" autocomplete="nickname">
       </label>
-      <label id="campoCodigo">Código de invitación
+      <label id="campoCodigo">Código de invitación (opcional)
         <input id="codigo" maxlength="20" autocomplete="off">
       </label>
       <p class="etiqueta">Elige un animal</p>
@@ -122,10 +126,17 @@
   </dialog>
 
   <script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-  <script src="provincias.js?v=11"></script>
-  <script src="historias.js?v=11"></script>
-  <script src="avatares.js?v=11"></script>
+  <script src="provincias.js?v=12"></script>
+  <script src="historias.js?v=12"></script>
+  <script src="avatares.js?v=12"></script>
+  <dialog id="visor">
+    <div id="barras"></div>
+    <div class="visor-cabeza"><strong id="visorTitulo"></strong><button id="visorCerrar" type="button" aria-label="Cerrar">×</button></div>
+    <div id="escena"></div>
+    <p id="visorPie"></p>
+  </dialog>
+
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script src="app.js?v=11"></script>
+  <script src="app.js?v=12"></script>
 </body>
 </html>

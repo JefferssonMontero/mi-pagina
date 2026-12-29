@@ -95,7 +95,11 @@ async function cargar() {
   const gente = revisar(await nube.from("miembros").select());
   miembros = new Map(gente.map((m) => [m.user_id, m]));
   yo = miembros.get(sesion.user.id) || null;
-  if (!yo) return;
+  if (!yo) {
+    const { error } = await nube.auth.getUser();
+    if (error && [401, 403, 404].includes(error.status)) await nube.auth.signOut({ scope: "local" });
+    return;
+  }
   const filas = revisar(await nube.from("lugares").select().order("fecha", { ascending: false }));
   await firmar(filas.flatMap((l) => l.fotos));
   const marcadas = revisar(await nube.from("visitas").select());
@@ -298,15 +302,13 @@ function provinciaDe(lng, lat) {
   return null;
 }
 
-const conLugar = (c, usuario) => lugares.some((l) => l.user_id === usuario && provinciaDe(l.lng, l.lat) === c);
-const visito = (c, usuario) => visitas.some((v) => v.user_id === usuario && v.provincia === c) || conLugar(c, usuario);
+const visito = (c, usuario) => visitas.some((v) => v.user_id === usuario && v.provincia === c);
 const misVisitadas = () => (yo ? PROVINCIAS.filter((p) => visito(p.c, yo.user_id)).map((p) => p.c) : []);
 const amigosEn = (c) => [...miembros.values()].filter((m) => m.user_id !== yo?.user_id && visito(c, m.user_id)).map((m) => m.nombre);
 
 async function alternar(c, origen) {
   if (!yo) return abrirPerfil();
   const marcada = visitas.some((v) => v.user_id === yo.user_id && v.provincia === c);
-  if (conLugar(c, yo.user_id)) return avisar("Cuenta como visitada porque tienes un lugar guardado allí.");
   const antes = visitas;
   visitas = marcada
     ? visitas.filter((v) => !(v.user_id === yo.user_id && v.provincia === c))
@@ -348,9 +350,10 @@ for (const p of [...PROVINCIAS].sort((a, b) => a.nombre.localeCompare(b.nombre, 
   const extra = crear("small", "", p.dato);
   texto.append(crear("strong", "", p.nombre), extra);
   ver.append(crear("span", "icono", p.icono), texto);
-  const check = boton("✓", () => (visitas.some((v) => v.user_id === yo?.user_id && v.provincia === p.c) || conLugar(p.c, yo?.user_id) ? alternar(p.c, check) : marcarVisitada(p.c, check)), "check");
+  const check = boton("✓", () => (visito(p.c, yo?.user_id) ? desmarcar(p.c) : marcarVisitada(p.c, check)), "check");
   check.setAttribute("aria-label", "Marcar " + p.nombre + " como visitada");
-  li.append(ver, check);
+  const quitar = boton("Desmarcar", () => desmarcar(p.c), "desmarcar");
+  li.append(ver, quitar, check);
   $("listaProv").append(li);
   filasProv.set(p.c, { li, check, extra, p });
 }
@@ -406,6 +409,11 @@ function crearIconos() {
   actualizarProvincias();
 }
 
+function desmarcar(c) {
+  const p = PROVINCIAS.find((x) => x.c === c);
+  if (confirm(`¿Desmarcar ${p.nombre}? Tus recuerdos y fotos no se borran.`)) alternar(c);
+}
+
 // Marcar como visitada abre de una vez el recuerdo (fotos, notas y estrellas)
 function marcarVisitada(c, origen) {
   if (!yo) return abrirPerfil();
@@ -452,6 +460,7 @@ function abrirFicha(c) {
   const si = misVisitadas().includes(c);
   const accion = boton(si ? "✓ Visitada · Añadir recuerdo" : "Marcar como visitada", () => marcarVisitada(c, accion), "accion");
   partes.push(accion);
+  if (si) partes.push(boton("↩️ Desmarcar (la marqué por error)", () => desmarcar(c), "accion secundaria"));
   mostrarFicha(colorDe(c), partes);
   $("ficha").dataset.c = c;
 }
@@ -467,6 +476,71 @@ function abrirSaona() {
 }
 
 function cerrarFicha() { $("ficha").hidden = true; }
+
+// ---------- Lugares visitados, como historias ----------
+let historia = null; // { c, fotos, i, reloj }
+
+const lugaresDe = (c) => lugares.filter((l) => provinciaDe(l.lng, l.lat) === c);
+const fotosDe = (c) => lugaresDe(c).flatMap((l) => l.fotos.map((src) => ({ src, lugar: l })));
+
+function pintarHistorias() {
+  const mias = misVisitadas();
+  const conFotos = PROVINCIAS.filter((p) => fotosDe(p.c).length).map((p) => p.c);
+  const todas = [...new Set([...mias, ...conFotos])];
+  const burbujas = todas.map((c) => {
+    const p = PROVINCIAS.find((x) => x.c === c);
+    const fotos = fotosDe(c);
+    const b = boton("", () => abrirHistoria(c), "burbuja" + (fotos.length ? " con-fotos" : ""));
+    const aro = crear("span", "aro");
+    aro.append(fotos.length ? imagen(fotos[0].src, "") : crear("span", "", p.icono));
+    b.append(aro, crear("small", "", p.nombre));
+    return b;
+  });
+  llenar("historias", burbujas, "Marca tu primera provincia para verla aquí.");
+}
+
+function abrirHistoria(c) {
+  historia = { c, fotos: fotosDe(c), i: 0 };
+  $("visor").showModal();
+  mostrarHistoria();
+}
+
+function mostrarHistoria() {
+  clearTimeout(historia.reloj);
+  const p = PROVINCIAS.find((x) => x.c === historia.c);
+  const actualFoto = historia.fotos[historia.i];
+  $("barras").replaceChildren(...historia.fotos.map((_, i) => crear("i", i < historia.i ? "lista" : i === historia.i ? "activa" : "")));
+  $("visorTitulo").textContent = `${p.icono} ${p.nombre}`;
+  if (!actualFoto) {
+    const vacio = crear("div", "sin-fotos");
+    vacio.append(crear("span", "", p.icono), crear("p", "", "Todavía no hay fotos de " + p.nombre),
+      boton("📷 Añadir fotos", () => { cerrarHistoria(); marcarVisitada(p.c); }, "principal"));
+    $("escena").replaceChildren(vacio);
+    $("visorPie").textContent = "";
+    return;
+  }
+  $("escena").replaceChildren(imagen(actualFoto.src, "", "Foto de " + p.nombre));
+  $("escena").firstChild.loading = "eager";
+  $("visorPie").textContent = `${frase(actualFoto.lugar)}${actualFoto.lugar.nota ? " · " + actualFoto.lugar.nota : ""}`;
+  historia.reloj = setTimeout(() => moverHistoria(1), 5000);
+}
+
+function moverHistoria(paso) {
+  if (!historia) return;
+  const i = historia.i + paso;
+  if (i >= historia.fotos.length) return cerrarHistoria();
+  historia.i = Math.max(0, i);
+  mostrarHistoria();
+}
+
+function cerrarHistoria() { $("visor").close(); }
+
+$("visor").addEventListener("close", () => { clearTimeout(historia?.reloj); historia = null; });
+$("visorCerrar").onclick = cerrarHistoria;
+$("escena").onclick = (e) => {
+  if (!historia?.fotos.length) return;
+  moverHistoria(e.clientX < window.innerWidth / 3 ? -1 : 1);
+};
 
 // ---------- Inicio: fiestas y recomendaciones ----------
 const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
@@ -486,6 +560,7 @@ function proximasFiestas() {
 }
 
 function pintarInicio() {
+  pintarHistorias();
   const fiestas = crear("article", "tarjeta fiestas");
   fiestas.append(crear("h3", "", "📅 Próximas celebraciones"));
   for (const f of proximasFiestas().slice(0, 4)) {
@@ -516,7 +591,7 @@ function pintarInicio() {
   }));
 }
 
-fetch("provincias.geojson?v=11").then((r) => r.json()).then((datos) => {
+fetch("provincias.geojson?v=12").then((r) => r.json()).then((datos) => {
   geo = datos;
   if (mapa?.getLayer("satelite")) capasProvincias(mapa.getStyle().layers.find((x) => x.type === "symbol")?.id);
   actualizarProvincias();
@@ -687,8 +762,11 @@ $("formulario").onsubmit = async (e) => {
   try {
     if (fotosActuales.length > 12) throw new Error("máximo");
     await guardar(lugar, fotosActuales);
+    const prov = provinciaDe(lugar.lng, lugar.lat);
+    const nuevoRecuerdo = !actual.id;
     $("dialogo").close();
     await cargar();
+    if (nuevoRecuerdo && prov && !visito(prov, yo.user_id)) await alternar(prov);
     avisar("Recuerdo guardado ✅");
   } catch (error) {
     alert(error.message === "máximo" ? "Máximo 12 fotos por lugar." : "No se pudo guardar. Revisa tu conexión.");
@@ -739,7 +817,6 @@ function abrirPerfil() {
   $("errorPerfil").textContent = "";
   $("usuario").value = yo ? yo.nombre : "";
   $("campoCodigo").hidden = Boolean(yo);
-  $("codigo").required = !yo;
   $("codigo").value = new URLSearchParams(location.hash.slice(1)).get("codigo") || "";
   $("btnCerrarPerfil").hidden = !yo;
   elegirFoto(yo ? yo.foto : CARAS.Perro);

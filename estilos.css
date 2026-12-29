@@ -180,3 +180,30 @@ nav button { min-width: 0; padding-left: 0; padding-right: 0; font-size: 0.7rem;
 .fiesta { display: flex; gap: 10px; align-items: center; width: 100%; text-align: left; background: none; border-radius: 0; border-top: 1px solid #eee; }
 .fiesta .icono { font-size: 1.6rem; }
 .fiesta small { display: block; color: #65676b; }
+
+/* ---------- Historias ---------- */
+.visitados h3 { padding: 10px 12px 0; font-size: 1rem; }
+#historias { display: flex; gap: 10px; overflow-x: auto; padding: 8px 10px 10px; }
+#historias .vacio { padding: 8px; width: 100%; }
+.burbuja { flex: 0 0 76px; background: none; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.aro { width: 72px; height: 72px; border-radius: 50%; padding: 3px; background: #c4c7cc; }
+.con-fotos .aro { background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); }
+.aro > * { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; border-radius: 50%; border: 2px solid #fff; object-fit: cover; background: #fff; font-size: 2rem; }
+.burbuja small { max-width: 76px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#visor { width: 100%; max-width: 500px; height: 100dvh; max-height: 100dvh; padding: 0; border-radius: 0; background: #000; color: #fff; animation: aparecer 0.25s; }
+#visor[open] { display: flex; flex-direction: column; }
+#barras { display: flex; gap: 4px; padding: calc(8px + env(safe-area-inset-top)) 8px 0; min-height: 12px; }
+#barras i { flex: 1; height: 3px; border-radius: 2px; background: rgba(255,255,255,0.3); overflow: hidden; }
+#barras i.lista { background: #fff; }
+#barras i.activa::after { content: ""; display: block; height: 100%; background: #fff; animation: llenar 5s linear forwards; }
+@keyframes llenar { from { width: 0; } to { width: 100%; } }
+.visor-cabeza { display: flex; justify-content: space-between; align-items: center; padding: 6px 12px; }
+.visor-cabeza button { background: none; color: #fff; font-size: 1.8rem; }
+#escena { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+#escena img { width: 100%; height: 100%; object-fit: contain; animation: aparecer 0.3s; }
+.sin-fotos { text-align: center; display: flex; flex-direction: column; gap: 12px; align-items: center; padding: 20px; }
+.sin-fotos span { font-size: 5rem; }
+#visorPie { padding: 10px 14px calc(14px + env(safe-area-inset-bottom)); max-height: 20%; overflow-y: auto; }
+.desmarcar { display: none; flex: none; font-size: 0.75rem; padding: 6px 8px; min-height: 36px; }
+li.hecha .desmarcar { display: block; }
+#ficha .accion.secundaria { margin-top: 8px; background: rgba(127,127,127,0.25); color: inherit; }
