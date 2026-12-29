@@ -259,28 +259,55 @@ function pintarAmigos() {
   $("insignia").textContent = amigos.length > 99 ? "99+" : amigos.length;
   $("insignia").hidden = !amigos.length;
   llenar("amigos", amigos.map((m) => {
-    const cuantos = lugares.filter((l) => l.user_id === m.user_id).length;
     const fila = crear("div", "amigo tarjeta");
-    const ver = boton("", () => {
+    const cabeza = boton("", () => {
       amigoElegido = amigoElegido === m.user_id ? null : m.user_id;
       pintarAmigos();
     }, "ver");
     const texto = crear("span");
-    texto.append(crear("strong", "", m.nombre), crear("small", "", cuantos === 1 ? "1 lugar" : `${cuantos} lugares`));
-    ver.append(imagen(m.foto, "cara"), texto);
-    ver.setAttribute("aria-expanded", amigoElegido === m.user_id);
-    fila.append(ver, boton("Eliminar", () => eliminarAmigo(m), "peligro"));
+    const total = provinciasDe(m.user_id).length;
+    texto.append(crear("strong", "", m.nombre), crear("small", "", total === 1 ? "1 provincia" : `${total} provincias`));
+    cabeza.append(imagen(m.foto, "cara"), texto);
+    cabeza.setAttribute("aria-expanded", amigoElegido === m.user_id);
+    fila.append(cabeza);
+    if (amigoElegido === m.user_id) {
+      const opciones = crear("div", "opciones");
+      opciones.append(boton("👤 Ver perfil", () => verPerfil(m.user_id), "principal"), boton("Eliminar", () => eliminarAmigo(m), "peligro"));
+      fila.append(opciones);
+    }
     return fila;
   }), "Todavía no tienes amigos. ¡Invita al primero!");
-  if (amigoElegido && miembros.has(amigoElegido)) {
-    llenar("delAmigo", lugares.filter((l) => l.user_id === amigoElegido).map(publicacion), "No tiene lugares en tu mapa.");
-    const suyas = PROVINCIAS.filter((p) => visito(p.c, amigoElegido));
-    const caja = crear("div", "tarjeta suyas");
-    caja.append(crear("h3", "", `Provincias visitadas: ${suyas.length}/32`), etiquetas(suyas.map((p) => `${p.icono} ${p.nombre}`)));
-    $("delAmigo").prepend(caja);
-  } else {
-    $("delAmigo").replaceChildren();
+  pintarPerfilAmigo();
+}
+
+let perfilAbierto = null;
+
+const provinciasDe = (usuario) => PROVINCIAS.filter((p) => visito(p.c, usuario));
+
+function verPerfil(usuario) {
+  perfilAbierto = usuario;
+  cerrarFicha(true);
+  pintarPerfilAmigo();
+  mostrarVista("vAmigo");
+  $("vAmigo").scrollTop = 0;
+}
+
+function pintarPerfilAmigo() {
+  const amigo = miembros.get(perfilAbierto);
+  if (!amigo) {
+    if (!$("vAmigo").hidden) mostrarVista("vAmigos");
+    return;
   }
+  const suyos = lugares.filter((l) => l.user_id === amigo.user_id);
+  const visitadas = provinciasDe(amigo.user_id);
+  const portada = crear("div", "tarjeta portada");
+  portada.append(imagen(amigo.foto, "miCaraAmigo"), crear("h2", "", amigo.nombre), crear("p", "", `${visitadas.length}/32 provincias visitadas`));
+  const caja = crear("div", "tarjeta visitados");
+  const fila = crear("div", "historias");
+  const todas = PROVINCIAS.filter((p) => visito(p.c, amigo.user_id) || fotosDe(p.c, amigo.user_id).length);
+  fila.append(...(todas.length ? todas.map((p) => burbuja(p, amigo.user_id)) : [crear("p", "vacio", "Aún no ha marcado provincias.")]));
+  caja.append(crear("h3", "", "Lugares que ha visitado"), fila);
+  $("perfilAmigo").replaceChildren(portada, caja, ...suyos.map(publicacion));
 }
 
 // ---------- Provincias ----------
@@ -378,7 +405,7 @@ function actualizarProvincias() {
   pintarInicio();
   if (mapa?.getLayer("prov-visitadas")) mapa.setFilter("prov-visitadas", ["in", ["get", "c"], ["literal", mias]]);
   for (const m of marcasProv) m.elemento.classList.toggle("hecha", mias.includes(m.c));
-  if (!$("ficha").hidden && $("ficha").dataset.c) abrirFicha(Number($("ficha").dataset.c));
+  if (!$("ficha").hidden && !$("ficha").classList.contains("cerrando") && $("ficha").dataset.c) abrirFicha(Number($("ficha").dataset.c));
 }
 
 function capasProvincias(antesDe) {
@@ -423,12 +450,14 @@ function marcarVisitada(c, origen) {
 }
 
 // Mini ventana de cada provincia
+let cierre;
 const colorDe = (c) => ["rojo", "azul", "blanco"][c % 3];
 
 function mostrarFicha(color, partes) {
   const ficha = $("ficha");
+  clearTimeout(cierre);
   ficha.className = color;
-  ficha.replaceChildren(boton("×", cerrarFicha, "cerrar"), ...partes);
+  ficha.replaceChildren(boton("×", () => cerrarFicha(), "cerrar"), ...partes);
   ficha.hidden = false;
   ficha.scrollTop = 0;
 }
@@ -475,32 +504,51 @@ function abrirSaona() {
   delete $("ficha").dataset.c;
 }
 
-function cerrarFicha() { $("ficha").hidden = true; }
+function cerrarFicha(alInstante) {
+  const ficha = $("ficha");
+  clearTimeout(cierre);
+  if (ficha.hidden) return;
+  if (alInstante === true) { ficha.hidden = true; return; }
+  ficha.classList.add("cerrando");
+  cierre = setTimeout(() => { ficha.hidden = true; ficha.classList.remove("cerrando"); }, 260);
+}
 
 // ---------- Lugares visitados, como historias ----------
 let historia = null; // { c, fotos, i, reloj }
 
 const lugaresDe = (c) => lugares.filter((l) => provinciaDe(l.lng, l.lat) === c);
-const fotosDe = (c) => lugaresDe(c).flatMap((l) => l.fotos.map((src) => ({ src, lugar: l })));
+const fotosDe = (c, usuario) =>
+  lugaresDe(c).filter((l) => l.user_id === usuario).flatMap((l) => l.fotos.map((src) => ({ src, lugar: l })));
 
-function pintarHistorias() {
-  const mias = misVisitadas();
-  const conFotos = PROVINCIAS.filter((p) => fotosDe(p.c).length).map((p) => p.c);
-  const todas = [...new Set([...mias, ...conFotos])];
-  const burbujas = todas.map((c) => {
-    const p = PROVINCIAS.find((x) => x.c === c);
-    const fotos = fotosDe(c);
-    const b = boton("", () => abrirHistoria(c), "burbuja" + (fotos.length ? " con-fotos" : ""));
-    const aro = crear("span", "aro");
-    aro.append(fotos.length ? imagen(fotos[0].src, "") : crear("span", "", p.icono));
-    b.append(aro, crear("small", "", p.nombre));
-    return b;
-  });
-  llenar("historias", burbujas, "Marca tu primera provincia para verla aquí.");
+function burbuja(p, usuario) {
+  const fotos = fotosDe(p.c, usuario);
+  const b = boton("", () => abrirHistoria(p.c, usuario), "burbuja" + (fotos.length ? " con-fotos" : ""));
+  const aro = crear("span", "aro");
+  aro.append(fotos.length ? imagen(fotos[0].src, "") : crear("span", "", p.icono));
+  b.append(aro, crear("small", "", p.nombre));
+  return b;
 }
 
-function abrirHistoria(c) {
-  historia = { c, fotos: fotosDe(c), i: 0 };
+function pintarHistorias() {
+  const mias = yo ? PROVINCIAS.filter((p) => visito(p.c, yo.user_id) || fotosDe(p.c, yo.user_id).length) : [];
+  llenar("historias", mias.map((p) => burbuja(p, yo.user_id)), "Marca tu primera provincia para verla aquí.");
+
+  // Provincias de mis amigos (las fotos se ven solo en su perfil)
+  const amigos = [...miembros.values()].filter((m) => m.user_id !== yo?.user_id);
+  $("deAmigos").hidden = !amigos.length;
+  $("listaDeAmigos").replaceChildren(...amigos.map((m) => {
+    const fila = boton("", () => verPerfil(m.user_id), "fila-amigo");
+    const texto = crear("span");
+    const suyas = provinciasDe(m.user_id);
+    texto.append(crear("strong", "", m.nombre),
+      crear("small", "", suyas.length ? suyas.map((p) => `${p.icono} ${p.nombre}`).join(" · ") : "Aún no ha marcado provincias"));
+    fila.append(imagen(m.foto, "cara"), texto);
+    return fila;
+  }));
+}
+
+function abrirHistoria(c, usuario) {
+  historia = { c, usuario, fotos: fotosDe(c, usuario), i: 0 };
   $("visor").showModal();
   mostrarHistoria();
 }
@@ -513,8 +561,8 @@ function mostrarHistoria() {
   $("visorTitulo").textContent = `${p.icono} ${p.nombre}`;
   if (!actualFoto) {
     const vacio = crear("div", "sin-fotos");
-    vacio.append(crear("span", "", p.icono), crear("p", "", "Todavía no hay fotos de " + p.nombre),
-      boton("📷 Añadir fotos", () => { cerrarHistoria(); marcarVisitada(p.c); }, "principal"));
+    vacio.append(crear("span", "", p.icono), crear("p", "", "Todavía no hay fotos de " + p.nombre));
+    if (historia.usuario === yo?.user_id) vacio.append(boton("📷 Añadir fotos", () => { cerrarHistoria(); marcarVisitada(p.c); }, "principal"));
     $("escena").replaceChildren(vacio);
     $("visorPie").textContent = "";
     return;
@@ -591,7 +639,7 @@ function pintarInicio() {
   }));
 }
 
-fetch("provincias.geojson?v=12").then((r) => r.json()).then((datos) => {
+fetch("provincias.geojson?v=13").then((r) => r.json()).then((datos) => {
   geo = datos;
   if (mapa?.getLayer("satelite")) capasProvincias(mapa.getStyle().layers.find((x) => x.type === "symbol")?.id);
   actualizarProvincias();
@@ -601,7 +649,7 @@ function pintar() {
   lugares.sort((a, b) => (b.fecha || "").localeCompare(a.fecha || ""));
   const mios = lugares.filter(esMio);
   $("contador").textContent = mios.length === 1 ? "1 lugar visitado" : `${mios.length} lugares visitados`;
-  llenar("lista", lugares.map(publicacion), "Aún no hay lugares. ¡Comparte el primero!");
+  llenar("lista", mios.map(publicacion), "Aún no tienes recuerdos. ¡Comparte el primero!");
   llenar("misLugares", mios.map(publicacion), "Todavía no has marcado lugares.");
   actualizarProvincias();
   pintarAmigos();
@@ -616,7 +664,8 @@ function pintar() {
     elemento.append(imagen(autor(lugar).foto), crear("span", "", frase(lugar)));
     elemento.addEventListener("click", (e) => {
       e.stopPropagation();
-      abrirFormulario(lugar);
+      if (esMio(lugar)) abrirFormulario(lugar);
+      else verPerfil(lugar.user_id);
     });
     marcadores.push(new maplibregl.Marker({ element: elemento, anchor: "bottom" })
       .setLngLat([lugar.lng, lugar.lat])
@@ -629,11 +678,11 @@ function mostrarVista(vista) {
   for (const s of document.querySelectorAll(".vista-app")) s.hidden = s.id !== vista;
   for (const el of document.querySelectorAll(".solo-mapa")) el.hidden = vista !== "vMapa";
   for (const b of document.querySelectorAll("nav button")) {
-    if (b.dataset.vista === vista) b.setAttribute("aria-current", "page");
+    if (b.dataset.vista === (vista === "vAmigo" ? "vAmigos" : vista)) b.setAttribute("aria-current", "page");
     else b.removeAttribute("aria-current");
   }
   if (vista !== "vMapa") {
-    cerrarFicha();
+    cerrarFicha(true);
   }
 }
 
@@ -643,6 +692,7 @@ $("btnPublicar").onclick = () => {
   mostrarVista("vProvincias");
   avisar("Marca la provincia que visitaste.");
 };
+$("btnVolver").onclick = () => mostrarVista("vAmigos");
 mostrarVista("vInicio");
 
 // ---------- Formulario ----------

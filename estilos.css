@@ -183,8 +183,8 @@ nav button { min-width: 0; padding-left: 0; padding-right: 0; font-size: 0.7rem;
 
 /* ---------- Historias ---------- */
 .visitados h3 { padding: 10px 12px 0; font-size: 1rem; }
-#historias { display: flex; gap: 10px; overflow-x: auto; padding: 8px 10px 10px; }
-#historias .vacio { padding: 8px; width: 100%; }
+.historias { display: flex; gap: 10px; overflow-x: auto; padding: 8px 10px 10px; }
+.historias .vacio { padding: 8px; width: 100%; }
 .burbuja { flex: 0 0 76px; background: none; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .aro { width: 72px; height: 72px; border-radius: 50%; padding: 3px; background: #c4c7cc; }
 .con-fotos .aro { background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); }
@@ -207,3 +207,23 @@ nav button { min-width: 0; padding-left: 0; padding-right: 0; font-size: 0.7rem;
 .desmarcar { display: none; flex: none; font-size: 0.75rem; padding: 6px 8px; min-height: 36px; }
 li.hecha .desmarcar { display: block; }
 #ficha .accion.secundaria { margin-top: 8px; background: rgba(127,127,127,0.25); color: inherit; }
+
+/* ---------- Perfiles de amigos y bordes suaves ---------- */
+.amigo { flex-direction: column; align-items: stretch; }
+.opciones { display: flex; gap: 8px; animation: entrar 0.25s ease; }
+.opciones .principal { flex: 1; }
+.fila-amigo { display: flex; gap: 10px; align-items: center; width: 100%; text-align: left; background: none; border-radius: 0; padding: 10px 12px; }
+.fila-amigo small { display: block; color: #65676b; line-height: 1.5; }
+.miCaraAmigo { width: 110px; height: 110px; border-radius: 50%; object-fit: cover; }
+#btnVolver { margin-bottom: 8px; background: #fff; }
+h2:focus { outline: none; }
+.tarjeta { border-radius: 18px; }
+dialog { border-radius: 28px; }
+#visor { border-radius: 0; }
+#ficha { border-radius: 30px; border: 0; padding: 20px 18px 16px; box-shadow: 0 12px 40px rgba(0,0,0,0.28); overscroll-behavior: contain; animation: hoja 0.45s cubic-bezier(0.22, 1, 0.36, 1); transition: transform 0.26s ease-in, opacity 0.26s ease-in; }
+#ficha.blanco { border: 1px solid rgba(0,45,98,0.18); }
+#ficha.cerrando { transform: translateY(40px); opacity: 0; pointer-events: none; }
+#ficha::before { content: ""; position: absolute; top: 8px; left: 50%; width: 38px; height: 4px; margin-left: -19px; border-radius: 2px; background: currentColor; opacity: 0.25; }
+#ficha .accion { border-radius: 16px; }
+.etiquetas span { border-radius: 20px; }
+@keyframes hoja { from { transform: translateY(70px); opacity: 0; } }
