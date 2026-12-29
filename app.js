@@ -16,7 +16,8 @@ let procesando = Promise.resolve();
 const enlaces = new Map(); // ruta de foto -> enlace temporal
 let huella = "";
 let visitas = [];        // provincias tachadas por mí y mis amigos
-let ocultos = [];        // lugares de amigos que quité de mi mapa
+const pendientes = new Map(); // vista previa -> archivo nuevo (videos)
+const videosLocales = new Set();
 let amigoElegido = null;
 let geo = null;          // límites de las provincias
 let marcasProv = [];
@@ -103,13 +104,11 @@ async function cargar() {
   const filas = revisar(await nube.from("lugares").select().order("fecha", { ascending: false }));
   await firmar(filas.flatMap((l) => l.fotos));
   const marcadas = revisar(await nube.from("visitas").select());
-  const quitados = revisar(await nube.from("ocultos").select()).map((o) => o.lugar_id);
-  lugares = filas.filter((l) => !quitados.includes(l.id)).map((l) => ({ ...l, rutas: l.fotos, fotos: l.fotos.map((r) => enlaces.get(r)?.url).filter(Boolean) }));
-  const nueva = JSON.stringify([gente, filas, marcadas, quitados]);
+  lugares = filas.map((l) => ({ ...l, rutas: l.fotos, fotos: l.fotos.map((r) => enlaces.get(r)?.url).filter(Boolean) }));
+  const nueva = JSON.stringify([gente, filas, marcadas]);
   if (nueva === huella) return;
   huella = nueva;
   visitas = marcadas;
-  ocultos = quitados;
   mostrarPerfil();
   pintar();
 }
@@ -120,6 +119,16 @@ async function guardar(lugar, fotos) {
   const subidas = [];
   try {
     for (const foto of fotos) {
+      if (pendientes.has(foto)) {
+        const archivo = pendientes.get(foto);
+        const ext = (archivo.name.split(".").pop() || "mp4").toLowerCase().replace(/[^a-z0-9]/g, "") || "mp4";
+        const ruta = `${yo.grupo_id}/${yo.user_id}/${crypto.randomUUID()}.${ext}`;
+        revisar(await nube.storage.from("fotos").upload(ruta, archivo, { contentType: archivo.type || "video/mp4" }));
+        rutas.push(ruta);
+        subidas.push(ruta);
+        pendientes.delete(foto);
+        continue;
+      }
       if (!foto.startsWith("data:")) {
         const ruta = (lugar.rutas || []).find((r) => enlaces.get(r)?.url === foto);
         if (ruta) rutas.push(ruta);
@@ -182,6 +191,19 @@ function imagen(src, clase, alt = "") {
   return img;
 }
 
+const esVideo = (src) => videosLocales.has(src) || /\.(mp4|mov|webm)(\?|$)/i.test(src);
+
+function medio(src, clase, alt = "") {
+  if (!esVideo(src)) return imagen(src, clase, alt);
+  const v = crear("video", clase);
+  v.src = src;
+  v.muted = true;
+  v.playsInline = true;
+  v.preload = "metadata";
+  v.setAttribute("aria-label", alt || "Video");
+  return v;
+}
+
 function boton(texto, accion, clase) {
   const b = crear("button", clase, texto);
   b.type = "button";
@@ -209,15 +231,14 @@ function publicacion(lugar) {
   }
   if (lugar.fotos.length) {
     const galeria = crear("div", "galeria");
-    galeria.append(...lugar.fotos.map((f) => imagen(f, "", "Foto de " + lugar.nombre)));
+    galeria.append(...lugar.fotos.map((f) => medio(f, "", "Recuerdo de " + lugar.nombre)));
     tarjeta.append(galeria);
   }
   const pie = crear("div", "pie");
   pie.append(
-    boton("🗺️ Ver en el mapa", () => irA(lugar)),
-    boton(esMio(lugar) ? "✏️ Editar" : "👁️ Ver", () => abrirFormulario(lugar)),
+    boton("Ver en el mapa", () => irA(lugar)),
+    boton(esMio(lugar) ? "Editar" : "Ver", () => abrirFormulario(lugar)),
   );
-  if (!esMio(lugar)) pie.append(boton("🗑️ Quitar", () => ocultar(lugar)));
   tarjeta.append(pie);
   return tarjeta;
 }
@@ -227,15 +248,6 @@ function llenar(id, elementos, vacio) {
 }
 
 // ---------- Amigos ----------
-async function ocultar(lugar) {
-  if (!confirm(`¿Quitar «${lugar.nombre}» de tu mapa? Tu amigo lo seguirá viendo.`)) return false;
-  try {
-    revisar(await nube.from("ocultos").insert({ user_id: yo.user_id, lugar_id: lugar.id }));
-    await cargar();
-    return true;
-  } catch { avisar("No se pudo quitar. Revisa tu conexión."); return false; }
-}
-
 async function eliminarAmigo(amigo) {
   if (!confirm(`¿Eliminar a ${amigo.nombre} de tus amigos? Dejarán de verse mutuamente.`)) return;
   try {
@@ -482,14 +494,14 @@ function abrirFicha(c) {
   const h = HISTORIAS[c];
   const amigos = amigosEn(c);
   const partes = [encabezado(p.icono, p.nombre, p.dato), crear("p", "", h.h), etiquetas(h.f)];
-  if (h.n) partes.push(crear("p", "extra", "🌟 Nació aquí: " + h.n));
+  if (h.n) partes.push(crear("p", "extra", "Nació aquí: " + h.n));
   const fiesta = proximasFiestas().find((f) => f.c === c);
-  if (fiesta) partes.push(crear("p", "extra", `🎉 ${fiesta.nombre} · ${fiesta.cuando}`));
-  if (amigos.length) partes.push(crear("p", "extra", "👥 Fue: " + amigos.join(", ")));
+  if (fiesta) partes.push(crear("p", "extra", `${fiesta.nombre} · ${fiesta.cuando}`));
+  if (amigos.length) partes.push(crear("p", "extra", "Fue: " + amigos.join(", ")));
   const si = misVisitadas().includes(c);
   const accion = boton(si ? "✓ Visitada · Añadir recuerdo" : "Marcar como visitada", () => marcarVisitada(c, accion), "accion");
   partes.push(accion);
-  if (si) partes.push(boton("↩️ Desmarcar (la marqué por error)", () => desmarcar(c), "accion secundaria"));
+  if (si) partes.push(boton("Desmarcar (la marqué por error)", () => desmarcar(c), "accion secundaria"));
   mostrarFicha(colorDe(c), partes);
   $("ficha").dataset.c = c;
 }
@@ -524,7 +536,7 @@ function burbuja(p, usuario) {
   const fotos = fotosDe(p.c, usuario);
   const b = boton("", () => abrirHistoria(p.c, usuario), "burbuja" + (fotos.length ? " con-fotos" : ""));
   const aro = crear("span", "aro");
-  aro.append(fotos.length ? imagen(fotos[0].src, "") : crear("span", "", p.icono));
+  aro.append(fotos.length ? medio(fotos[0].src, "") : crear("span", "", p.icono));
   b.append(aro, crear("small", "", p.nombre));
   return b;
 }
@@ -562,13 +574,15 @@ function mostrarHistoria() {
   if (!actualFoto) {
     const vacio = crear("div", "sin-fotos");
     vacio.append(crear("span", "", p.icono), crear("p", "", "Todavía no hay fotos de " + p.nombre));
-    if (historia.usuario === yo?.user_id) vacio.append(boton("📷 Añadir fotos", () => { cerrarHistoria(); marcarVisitada(p.c); }, "principal"));
+    if (historia.usuario === yo?.user_id) vacio.append(boton("Añadir fotos", () => { cerrarHistoria(); marcarVisitada(p.c); }, "principal"));
     $("escena").replaceChildren(vacio);
     $("visorPie").textContent = "";
     return;
   }
-  $("escena").replaceChildren(imagen(actualFoto.src, "", "Foto de " + p.nombre));
-  $("escena").firstChild.loading = "eager";
+  const el = medio(actualFoto.src, "", "Recuerdo de " + p.nombre);
+  if (el.tagName === "VIDEO") { el.autoplay = true; el.loop = true; el.muted = true; el.controls = false; }
+  else el.loading = "eager";
+  $("escena").replaceChildren(el);
   $("visorPie").textContent = `${frase(actualFoto.lugar)}${actualFoto.lugar.nota ? " · " + actualFoto.lugar.nota : ""}`;
   historia.reloj = setTimeout(() => moverHistoria(1), 5000);
 }
@@ -610,7 +624,7 @@ function proximasFiestas() {
 function pintarInicio() {
   pintarHistorias();
   const fiestas = crear("article", "tarjeta fiestas");
-  fiestas.append(crear("h3", "", "📅 Próximas celebraciones"));
+  fiestas.append(crear("h3", "", "Próximas celebraciones"));
   for (const f of proximasFiestas().slice(0, 4)) {
     const p = PROVINCIAS.find((x) => x.c === f.c);
     const fila = boton("", () => abrirFicha(f.c), "fiesta");
@@ -633,13 +647,13 @@ function pintarInicio() {
     const portada = crear("div", "portada-art " + colorDe(p.c));
     portada.append(crear("span", "", p.icono), crear("h3", "", `¿Ya conoces ${p.nombre}?`));
     const pie = crear("div", "pie");
-    pie.append(boton("📖 Leer más", () => abrirFicha(p.c)), boton("🗺️ Ver en el mapa", () => { irA({ ...p }); mapa?.flyTo({ center: [p.lng, p.lat], zoom: 9.5 }); abrirFicha(p.c); }));
+    pie.append(boton("Leer más", () => abrirFicha(p.c)), boton("Ver en el mapa", () => { irA({ ...p }); mapa?.flyTo({ center: [p.lng, p.lat], zoom: 9.5 }); abrirFicha(p.c); }));
     art.append(portada, crear("p", "nota", h.h), etiquetas(h.f), pie);
     return art;
   }));
 }
 
-fetch("provincias.geojson?v=13").then((r) => r.json()).then((datos) => {
+fetch("provincias.geojson?v=14").then((r) => r.json()).then((datos) => {
   geo = datos;
   if (mapa?.getLayer("satelite")) capasProvincias(mapa.getStyle().layers.find((x) => x.type === "symbol")?.id);
   actualizarProvincias();
@@ -653,8 +667,6 @@ function pintar() {
   llenar("misLugares", mios.map(publicacion), "Todavía no has marcado lugares.");
   actualizarProvincias();
   pintarAmigos();
-  $("btnRestaurar").hidden = !ocultos.length;
-  $("btnRestaurar").textContent = `↩️ Recuperar lugares quitados (${ocultos.length})`;
 
   marcadores.forEach((m) => m.remove());
   marcadores = [];
@@ -693,7 +705,7 @@ $("btnPublicar").onclick = () => {
   avisar("Marca la provincia que visitaste.");
 };
 $("btnVolver").onclick = () => mostrarVista("vAmigos");
-mostrarVista("vInicio");
+mostrarVista("vMapa");
 
 // ---------- Formulario ----------
 function abrirFormulario(lugar) {
@@ -702,19 +714,18 @@ function abrirFormulario(lugar) {
   fotosActuales = [...(lugar.fotos || [])];
   $("formulario").reset();
   const mio = esMio(lugar);
-  $("tituloForm").textContent = !mio ? frase(lugar) : lugar.id ? "Editar recuerdo" : "Nuevo recuerdo";
+  $("tituloForm").textContent = !mio ? frase(lugar) : lugar.id ? "Editar visita" : "Nueva visita";
   $("nombre").value = lugar.nombre || "";
   $("fecha").value = lugar.id ? lugar.fecha || "" : hoy();
   $("nota").value = lugar.nota || "";
   for (const id of ["nombre", "fecha", "nota"]) $(id).readOnly = !mio;
-  $("fotos").parentElement.hidden = !mio;
+  $("zonaFotos").hidden = !mio;
   $("btnGuardar").hidden = !mio;
-  $("btnBorrar").hidden = !lugar.id;
-  $("btnBorrar").textContent = mio ? "Borrar lugar" : "Quitar de mi mapa";
+  $("btnBorrar").hidden = !mio || !lugar.id;
   $("btnCancelar").textContent = mio ? "Cancelar" : "Cerrar";
   puntos = { ...(lugar.calificaciones || {}) };
   pintarEstrellas(mio);
-  cerrarFicha();
+  cerrarFicha(true);
   pintarFotos();
   $("dialogo").showModal();
 }
@@ -748,20 +759,21 @@ function hoy() {
 }
 
 function pintarFotos() {
-  $("miniaturas").replaceChildren(...fotosActuales.map((src, i) => {
+  const celdas = fotosActuales.map((src, i) => {
     const figura = document.createElement("figure");
-    const img = document.createElement("img");
-    img.src = src;
-    img.alt = "Foto " + (i + 1);
-    const quitar = document.createElement("button");
-    quitar.type = "button";
-    quitar.textContent = "×";
-    quitar.setAttribute("aria-label", "Quitar foto " + (i + 1));
-    quitar.onclick = () => { fotosActuales.splice(i, 1); pintarFotos(); };
-    figura.append(img);
-    if (esMio(actual)) figura.append(quitar);
+    figura.append(medio(src, "", "Archivo " + (i + 1)));
+    if (esMio(actual)) {
+      const quitar = document.createElement("button");
+      quitar.type = "button";
+      quitar.textContent = "×";
+      quitar.setAttribute("aria-label", "Quitar archivo " + (i + 1));
+      quitar.onclick = () => { fotosActuales.splice(i, 1); pintarFotos(); };
+      figura.append(quitar);
+    }
     return figura;
-  }));
+  });
+  $("miniaturas").replaceChildren(...celdas);
+  $("contadorFotos").textContent = `${fotosActuales.length}/12`;
 }
 
 // Reduce las fotos para que no llenen el almacenamiento
@@ -789,8 +801,17 @@ $("fotos").onchange = (e) => {
   $("btnGuardar").disabled = true;
   procesando = procesando.then(async () => {
     for (const archivo of archivos) {
-      try { destino.push(await reducir(archivo)); }
-      catch { alert("No se pudo leer la foto " + archivo.name); }
+      if (destino.length >= 12) { alert("Máximo 12 fotos o videos por visita."); break; }
+      try {
+        if (archivo.type.startsWith("video/")) {
+          const url = URL.createObjectURL(archivo);
+          pendientes.set(url, archivo);
+          videosLocales.add(url);
+          destino.push(url);
+        } else {
+          destino.push(await reducir(archivo));
+        }
+      } catch { alert("No se pudo leer el archivo " + archivo.name); }
     }
     if (destino === fotosActuales) pintarFotos();
   }).finally(() => { $("btnGuardar").disabled = false; });
@@ -827,14 +848,16 @@ $("formulario").onsubmit = async (e) => {
 $("btnCancelar").onclick = () => $("dialogo").close();
 
 $("btnBorrar").onclick = async () => {
-  if (!esMio(actual)) {
-    if (await ocultar(actual)) $("dialogo").close();
-    return;
-  }
-  if (!confirm("¿Borrar este lugar con sus fotos y notas?")) return;
+  if (!esMio(actual)) return;
+  if (!confirm("¿Borrar este recuerdo con sus fotos y notas?")) return;
   try {
+    const prov = provinciaDe(actual.lng, actual.lat);
+    const quedan = lugares.some((l) => l.user_id === yo.user_id && l.id !== actual.id && provinciaDe(l.lng, l.lat) === prov);
     revisar(await nube.from("lugares").delete().eq("id", actual.id));
     if (actual.rutas?.length) await nube.storage.from("fotos").remove(actual.rutas);
+    if (prov && !quedan && visito(prov, yo.user_id)) {
+      revisar(await nube.from("visitas").delete().eq("user_id", yo.user_id).eq("provincia", prov));
+    }
     $("dialogo").close();
     await cargar();
   } catch { alert("No se pudo borrar. Revisa tu conexión."); }
@@ -856,6 +879,8 @@ function elegirFoto(src) {
 
 function mostrarPerfil() {
   $("btnInvitar").hidden = !yo;
+  $("sinPerfil").hidden = Boolean(yo);
+  $("contenidoPerfil").hidden = !yo;
   if (!yo) return;
   for (const img of document.querySelectorAll(".miCara")) img.src = yo.foto;
   $("miNombre").textContent = yo.nombre;
@@ -868,7 +893,6 @@ function abrirPerfil() {
   $("usuario").value = yo ? yo.nombre : "";
   $("campoCodigo").hidden = Boolean(yo);
   $("codigo").value = new URLSearchParams(location.hash.slice(1)).get("codigo") || "";
-  $("btnCerrarPerfil").hidden = !yo;
   elegirFoto(yo ? yo.foto : CARAS.Perro);
   $("dialogoPerfil").showModal();
 }
@@ -944,13 +968,6 @@ $("formAmigo").onsubmit = async (e) => {
   if (await agregarAmigo($("codigoAmigo").value)) $("codigoAmigo").value = "";
 };
 
-$("btnRestaurar").onclick = async () => {
-  try {
-    revisar(await nube.from("ocultos").delete().eq("user_id", yo.user_id));
-    await cargar();
-  } catch { avisar("No se pudo recuperar. Revisa tu conexión."); }
-};
-
 // Si abro el enlace de un amigo teniendo ya perfil
 async function revisarInvitacion() {
   const codigo = new URLSearchParams(location.hash.slice(1)).get("codigo");
@@ -962,9 +979,7 @@ window.addEventListener("hashchange", revisarInvitacion);
 
 $("btnPerfil").onclick = abrirPerfil;
 $("btnCerrarPerfil").onclick = () => $("dialogoPerfil").close();
-// Sin perfil no se puede usar la app
-$("dialogoPerfil").addEventListener("cancel", (e) => { if (!yo) e.preventDefault(); });
-$("dialogoPerfil").addEventListener("close", () => { if (!yo) abrirPerfil(); });
+$("btnCrearPerfil").onclick = abrirPerfil;
 
 // ---------- Inicio ----------
 const refrescar = () => {
@@ -981,13 +996,18 @@ document.addEventListener("visibilitychange", refrescar);
     avisar("No se pudo cargar el mapa 3D. Revisa tu conexión o prueba otro navegador.");
   }
   mostrarPerfil();
-  if (!window.supabase) return avisar("No se pudo conectar con el grupo. Revisa tu conexión y recarga.");
+  if (!window.supabase) return avisar("No se pudo conectar. Revisa tu conexión y recarga.");
   nube = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   try {
+    // Cualquiera puede ver el mapa; el perfil se pide solo al participar
     await cargar();
-    if (!yo) abrirPerfil();
-    else await revisarInvitacion();
+    if (!yo) {
+      if (!revisar(await nube.auth.getSession()).session) revisar(await nube.auth.signInAnonymously());
+      await cargar();
+    }
+    if (yo) await revisarInvitacion();
+    else if (new URLSearchParams(location.hash.slice(1)).get("codigo")) abrirPerfil();
   } catch {
-    avisar("No se pudo cargar el grupo. Revisa tu conexión y recarga.");
+    avisar("No se pudo cargar. Revisa tu conexión y recarga.");
   }
 })();

@@ -4,14 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Anndando · Mis recuerdos de República Dominicana</title>
-  <link rel="icon" href="icono.png?v=13">
+  <link rel="icon" href="icono.png?v=14">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap">
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-  <link rel="stylesheet" href="estilos.css?v=13">
+  <link rel="stylesheet" href="estilos.css?v=14">
 </head>
 <body>
   <header class="barra">
-    <img src="logo.webp?v=13" alt="Anndando" width="92" height="46">
-    <button id="btnContador" type="button">🏝️ <b id="numProv">0</b>/32 provincias</button>
+    <img src="logo.webp?v=14" alt="Anndando" width="92" height="46">
+    <button id="btnContador" type="button"><b id="numProv">0</b>/32 provincias</button>
     <button id="btnInvitar" type="button">➕<span class="oculto"> Invitar</span></button>
   </header>
 
@@ -49,7 +52,7 @@
       <h2>Tus amigos</h2>
       <p class="ayuda">Cada persona que invites te verá a ti, pero no a tus otros amigos.</p>
       <div class="tarjeta agregar">
-        <button id="btnInvitar2" type="button" class="principal">➕ Invitar un amigo</button>
+        <button id="btnInvitar2" type="button" class="principal">Invitar un amigo</button>
         <form id="formAmigo"><input id="codigoAmigo" placeholder="Código de un amigo" maxlength="20" autocomplete="off" required><button>Agregar</button></form>
       </div>
       <div id="amigos"></div>
@@ -61,14 +64,20 @@
     </section>
 
     <section id="vPerfil" class="vista-app" hidden>
-      <div class="tarjeta portada">
-        <img id="miFoto" class="miCara" alt="">
-        <h2 id="miNombre"></h2>
-        <p id="contador"></p>
-        <button id="btnPerfil" type="button">✏️ Editar perfil</button>
-        <button id="btnRestaurar" type="button" hidden></button>
+      <div id="sinPerfil" class="tarjeta portada" hidden>
+        <h2>Crea tu perfil</h2>
+        <p>Así podrás marcar provincias, subir recuerdos y tener amigos.</p>
+        <button id="btnCrearPerfil" type="button" class="principal">Crear mi perfil</button>
       </div>
-      <div id="misLugares"></div>
+      <div id="contenidoPerfil">
+        <div class="tarjeta portada">
+          <img id="miFoto" class="miCara" alt="">
+          <h2 id="miNombre"></h2>
+          <p id="contador"></p>
+          <button id="btnPerfil" type="button">Editar perfil</button>
+        </div>
+        <div id="misLugares"></div>
+      </div>
     </section>
 
     <div id="ficha" hidden></div>
@@ -77,41 +86,49 @@
   </main>
 
   <nav>
-    <button type="button" data-vista="vInicio" aria-current="page"><span>🏠</span>Inicio</button>
-    <button type="button" data-vista="vMapa"><span>🗺️</span>Mapa</button>
-    <button type="button" data-vista="vProvincias"><span>✅</span>Provincias</button>
-    <button type="button" data-vista="vAmigos"><span>👥</span>Amigos<b id="insignia" hidden></b></button>
-    <button type="button" data-vista="vPerfil"><span>👤</span>Perfil</button>
-  </nav>
+    <button type="button" data-vista="vMapa" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span>Mapa</span></button>
+    <button type="button" data-vista="vInicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7v8.5a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Inicio</span></button>
+    <button type="button" data-vista="vProvincias"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.2 2.4 2.4 4.6-5"/></svg><span>Provincias</span></button>
+    <button type="button" data-vista="vAmigos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.4 3.2-5.5 6.5-5.5s5.9 2.1 6.5 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M16.5 14.6c2.6.2 4.5 2.1 5 4.9"/></svg><span>Amigos</span><b id="insignia" hidden></b></button>
+    <button type="button" data-vista="vPerfil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6.5 8-6.5s7.2 2.5 8 6.5"/></svg><span>Perfil</span></button>
+  </nav>  </nav>
 
   <dialog id="dialogo">
     <form id="formulario">
-      <h2 id="tituloForm" tabindex="-1" autofocus>Nuevo recuerdo</h2>
-      <label>Nombre del lugar
-        <input id="nombre" required maxlength="80" placeholder="Ej. Bahía de las Águilas">
-      </label>
-      <label>Fecha de la visita
-        <input id="fecha" type="date">
-      </label>
-      <label>Notas
-        <textarea id="nota" maxlength="5000" rows="4" placeholder="¿Qué quieres recordar?"></textarea>
-      </label>
-      <fieldset id="estrellas"><legend>Califica tu visita</legend></fieldset>
-      <label>Fotos
-        <input id="fotos" type="file" accept="image/*" multiple>
-      </label>
-      <div id="miniaturas" class="miniaturas"></div>
-      <div class="botones">
-        <button type="submit" id="btnGuardar" class="principal">Guardar</button>
+      <div class="cabecera-post">
         <button type="button" id="btnCancelar">Cancelar</button>
-        <button type="button" id="btnBorrar" class="peligro">Borrar lugar</button>
+        <h2 id="tituloForm" tabindex="-1" autofocus>Nueva visita</h2>
+        <button type="submit" id="btnGuardar">Compartir</button>
+      </div>
+      <div class="cuerpo-post">
+        <div id="zonaFotos" class="zona-fotos">
+          <label class="elegir">
+            <span>Elegir fotos o videos de tu galería</span>
+            <span id="contadorFotos">0/12</span>
+            <input id="fotos" type="file" accept="image/*,video/*" multiple>
+          </label>
+          <div id="miniaturas" class="galeria-medios"></div>
+        </div>
+        <label>Lugar
+          <input id="nombre" required maxlength="80" placeholder="Ej. Bahía de las Águilas">
+        </label>
+        <label>Fecha
+          <input id="fecha" type="date">
+        </label>
+        <label>Descripción
+          <textarea id="nota" maxlength="5000" rows="4" placeholder="Escribe algo sobre este recuerdo…"></textarea>
+        </label>
+        <fieldset id="estrellas"><legend>Calificación</legend></fieldset>
+        <div class="botones">
+          <button type="button" id="btnBorrar" class="peligro">Borrar este recuerdo</button>
+        </div>
       </div>
     </form>
-  </dialog>
+  </dialog>  </dialog>
 
   <dialog id="dialogoPerfil">
     <form id="formPerfil">
-      <img class="logo" src="logo.webp?v=13" alt="Anndando" width="260" height="134" style="max-width:100%;height:auto">
+      <img class="logo" src="logo.webp?v=14" alt="Anndando" width="260" height="134" style="max-width:100%;height:auto">
       <h2 tabindex="-1" autofocus>Tu perfil</h2>
       <label>Tu nombre
         <input id="usuario" required maxlength="24" placeholder="Ej. Jeff" autocomplete="nickname">
@@ -134,9 +151,9 @@
   </dialog>
 
   <script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-  <script src="provincias.js?v=13"></script>
-  <script src="historias.js?v=13"></script>
-  <script src="avatares.js?v=13"></script>
+  <script src="provincias.js?v=14"></script>
+  <script src="historias.js?v=14"></script>
+  <script src="avatares.js?v=14"></script>
   <dialog id="visor">
     <div id="barras"></div>
     <div class="visor-cabeza"><strong id="visorTitulo"></strong><button id="visorCerrar" type="button" aria-label="Cerrar">×</button></div>
@@ -145,6 +162,6 @@
   </dialog>
 
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script src="app.js?v=13"></script>
+  <script src="app.js?v=14"></script>
 </body>
 </html>
