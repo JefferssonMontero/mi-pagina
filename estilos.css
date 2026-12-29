@@ -154,3 +154,29 @@ nav button { min-width: 0; padding-left: 0; padding-right: 0; font-size: 0.7rem;
 #estrellas .fila { flex-direction: column; align-items: stretch; margin-top: 6px; }
 #estrellas .fila > div { display: flex; }
 .estrella { flex: 1; width: auto; min-height: 48px; font-size: 2.1rem; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+
+/* ---------- Mapa satelital e información ---------- */
+.simbolo { width: 42px; height: 42px; line-height: 42px; font-size: 25px; }
+.lejos .simbolo { width: 30px; height: 30px; line-height: 30px; font-size: 19px; }
+#ficha { display: block; bottom: 10px; max-height: 72%; overflow-y: auto; padding: 14px; font-size: 0.9rem; }
+#ficha.rojo, .portada-art.rojo { background: #ce1126; color: #fff; }
+#ficha.azul, .portada-art.azul { background: #002d62; color: #fff; }
+#ficha.blanco, .portada-art.blanco { background: #fff; color: #002d62; }
+#ficha.blanco { border: 3px solid #002d62; }
+#ficha .titulo { display: flex; gap: 10px; align-items: center; padding-right: 40px; margin-bottom: 8px; }
+#ficha .titulo strong { font-size: 1.15rem; }
+#ficha small { color: inherit; opacity: 0.85; }
+#ficha p { margin-bottom: 8px; line-height: 1.4; }
+#ficha .cerrar { position: absolute; top: 8px; right: 8px; background: rgba(127,127,127,0.3); color: inherit; }
+#ficha .accion { width: 100%; background: #fff; color: #002d62; font-weight: 700; }
+#ficha.blanco .accion { background: #002d62; color: #fff; }
+.etiquetas { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.etiquetas span { padding: 4px 10px; border-radius: 14px; background: rgba(127,127,127,0.22); font-size: 0.8rem; }
+.articulo .etiquetas, .suyas .etiquetas { padding: 0 12px; }
+.articulo .nota { padding-top: 10px; }
+.portada-art { padding: 22px 14px; display: flex; gap: 12px; align-items: center; border-bottom: 1px solid #ddd; }
+.portada-art span { font-size: 3rem; }
+.fiestas h3, .suyas h3 { padding: 12px 12px 6px; font-size: 1rem; }
+.fiesta { display: flex; gap: 10px; align-items: center; width: 100%; text-align: left; background: none; border-radius: 0; border-top: 1px solid #eee; }
+.fiesta .icono { font-size: 1.6rem; }
+.fiesta small { display: block; color: #65676b; }

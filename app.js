@@ -10,7 +10,6 @@ let miembros = new Map();
 let lugares = [];
 let marcadores = [];
 let mapa = null;
-let marcando = false;
 let actual = null;
 let fotosActuales = [];
 let procesando = Promise.resolve();
@@ -36,7 +35,6 @@ const autor = (lugar) => miembros.get(lugar.user_id) || yo || { nombre: "Alguien
 const frase = (lugar) => `${autor(lugar).nombre} estuvo en ${lugar.nombre}`;
 
 // ---------- Mapa 2D ----------
-let satelite = false;
 
 function crearMapa() {
   mapa = new maplibregl.Map({
@@ -54,7 +52,6 @@ function crearMapa() {
   mapa.touchZoomRotate.disableRotation();
 
   mapa.on("load", () => {
-    estiloClaro();
     mapa.addSource("satelite", {
       type: "raster",
       tiles: ["https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg"],
@@ -63,8 +60,7 @@ function crearMapa() {
       attribution: '<a href="https://s2maps.eu">Sentinel-2 cloudless</a> de EOX (datos Copernicus 2016)',
     });
     const primerTexto = mapa.getStyle().layers.find((c) => c.type === "symbol");
-    mapa.addLayer({ id: "satelite", type: "raster", source: "satelite", layout: { visibility: satelite ? "visible" : "none" } },
-      primerTexto && primerTexto.id);
+    mapa.addLayer({ id: "satelite", type: "raster", source: "satelite" }, primerTexto && primerTexto.id);
     capasProvincias(primerTexto && primerTexto.id);
     crearIconos();
   });
@@ -72,35 +68,11 @@ function crearMapa() {
   $("mapa").classList.add("lejos");
 
   mapa.on("click", (e) => {
-    if (!marcando) {
-      const c = provinciaDe(e.lngLat.lng, e.lngLat.lat);
-      return c ? abrirFicha(c) : cerrarFicha();
-    }
-    cambiarMarcado(false);
-    abrirFormulario({ lng: e.lngLat.lng, lat: e.lngLat.lat });
+    const { lng, lat } = e.lngLat;
+    if (lng > -68.82 && lng < -68.55 && lat > 18.08 && lat < 18.23) return abrirSaona();
+    const c = provinciaDe(lng, lat);
+    return c ? abrirFicha(c) : cerrarFicha();
   });
-}
-
-// Colores suaves, parecidos a los del mapa del iPhone
-function estiloClaro() {
-  const pintarCapa = (id, propiedad, valor) => {
-    try { mapa.setPaintProperty(id, propiedad, valor); } catch { /* la capa no admite ese color */ }
-  };
-  for (const capa of mapa.getStyle().layers) {
-    const { id, type } = capa;
-    const origen = capa["source-layer"] || "";
-    if (type === "fill-extrusion" || type === "raster") mapa.setLayoutProperty(id, "visibility", "none");
-    else if (type === "background") pintarCapa(id, "background-color", "#f8f6f0");
-    else if (origen === "water" && type === "fill") pintarCapa(id, "fill-color", "#a6d5fa");
-    else if (origen === "waterway" && type === "line") pintarCapa(id, "line-color", "#a6d5fa");
-    else if ((origen === "park" || /wood|grass|park/.test(id)) && type === "fill") pintarCapa(id, "fill-color", "#c9eab4");
-    else if (/residential/.test(id) && type === "fill") pintarCapa(id, "fill-color", "#f1efe9");
-    else if (origen === "transportation" && type === "line" && !/rail|path/.test(id)) {
-      const principal = /motorway|trunk|primary/.test(id);
-      const borde = /casing/.test(id);
-      pintarCapa(id, "line-color", principal ? (borde ? "#e9b949" : "#ffd97a") : (borde ? "#dedbd2" : "#ffffff"));
-    }
-  }
 }
 
 function irA(lugar) {
@@ -298,6 +270,10 @@ function pintarAmigos() {
   }), "Todavía no tienes amigos. ¡Invita al primero!");
   if (amigoElegido && miembros.has(amigoElegido)) {
     llenar("delAmigo", lugares.filter((l) => l.user_id === amigoElegido).map(publicacion), "No tiene lugares en tu mapa.");
+    const suyas = PROVINCIAS.filter((p) => visito(p.c, amigoElegido));
+    const caja = crear("div", "tarjeta suyas");
+    caja.append(crear("h3", "", `Provincias visitadas: ${suyas.length}/32`), etiquetas(suyas.map((p) => `${p.icono} ${p.nombre}`)));
+    $("delAmigo").prepend(caja);
   } else {
     $("delAmigo").replaceChildren();
   }
@@ -372,7 +348,7 @@ for (const p of [...PROVINCIAS].sort((a, b) => a.nombre.localeCompare(b.nombre, 
   const extra = crear("small", "", p.dato);
   texto.append(crear("strong", "", p.nombre), extra);
   ver.append(crear("span", "icono", p.icono), texto);
-  const check = boton("✓", () => alternar(p.c, check), "check");
+  const check = boton("✓", () => (visitas.some((v) => v.user_id === yo?.user_id && v.provincia === p.c) || conLugar(p.c, yo?.user_id) ? alternar(p.c, check) : marcarVisitada(p.c, check)), "check");
   check.setAttribute("aria-label", "Marcar " + p.nombre + " como visitada");
   li.append(ver, check);
   $("listaProv").append(li);
@@ -396,9 +372,10 @@ function actualizarProvincias() {
     num.classList.add("salta");
   }
   $("barraProg").style.width = (mias.length / 32) * 100 + "%";
+  pintarInicio();
   if (mapa?.getLayer("prov-visitadas")) mapa.setFilter("prov-visitadas", ["in", ["get", "c"], ["literal", mias]]);
   for (const m of marcasProv) m.elemento.classList.toggle("hecha", mias.includes(m.c));
-  if (!$("ficha").hidden) abrirFicha(Number($("ficha").dataset.c));
+  if (!$("ficha").hidden && $("ficha").dataset.c) abrirFicha(Number($("ficha").dataset.c));
 }
 
 function capasProvincias(antesDe) {
@@ -418,34 +395,128 @@ function crearIconos() {
     elemento.setAttribute("aria-label", p.nombre);
     elemento.addEventListener("click", (e) => {
       e.stopPropagation();
-      if (marcando) { cambiarMarcado(false); return abrirFormulario({ lng: p.lng, lat: p.lat }); }
       abrirFicha(p.c);
     });
     new maplibregl.Marker({ element: elemento }).setLngLat([p.lng, p.lat]).addTo(mapa);
     marcasProv.push({ c: p.c, elemento });
   }
+  const saona = boton("🐚", (e) => { e.stopPropagation(); abrirSaona(); }, "simbolo");
+  saona.setAttribute("aria-label", "Isla Saona");
+  new maplibregl.Marker({ element: saona }).setLngLat([-68.7, 18.16]).addTo(mapa);
   actualizarProvincias();
 }
 
+// Marcar como visitada abre de una vez el recuerdo (fotos, notas y estrellas)
+function marcarVisitada(c, origen) {
+  if (!yo) return abrirPerfil();
+  const p = PROVINCIAS.find((x) => x.c === c);
+  if (!visito(c, yo.user_id)) alternar(c, origen);
+  abrirFormulario({ lat: p.lat, lng: p.lng, nombre: p.nombre });
+}
+
 // Mini ventana de cada provincia
+const colorDe = (c) => ["rojo", "azul", "blanco"][c % 3];
+
+function mostrarFicha(color, partes) {
+  const ficha = $("ficha");
+  ficha.className = color;
+  ficha.replaceChildren(boton("×", cerrarFicha, "cerrar"), ...partes);
+  ficha.hidden = false;
+  ficha.scrollTop = 0;
+}
+
+function encabezado(icono, nombre, dato) {
+  const caja = crear("div", "titulo");
+  const texto = crear("div");
+  texto.append(crear("strong", "", nombre), crear("small", "", dato));
+  caja.append(crear("span", "icono", icono), texto);
+  return caja;
+}
+
+function etiquetas(lista) {
+  const caja = crear("div", "etiquetas");
+  caja.append(...lista.map((x) => crear("span", "", x)));
+  return caja;
+}
+
 function abrirFicha(c) {
   const p = PROVINCIAS.find((x) => x.c === c);
   if (!p) return;
-  const ficha = $("ficha");
-  const si = misVisitadas().includes(c);
+  const h = HISTORIAS[c];
   const amigos = amigosEn(c);
-  const texto = crear("div", "texto");
-  texto.append(crear("strong", "", p.nombre), crear("small", "", p.dato));
-  if (amigos.length) texto.append(crear("small", "", "Fue: " + amigos.join(", ")));
-  const marcar = boton(si ? "✓ Visitada" : "Marcar visitada", () => alternar(c, marcar), si ? "visitada" : "principal");
-  ficha.replaceChildren(crear("span", "icono", p.icono), texto, boton("×", cerrarFicha, "cerrar"), marcar);
-  ficha.dataset.c = c;
-  ficha.hidden = false;
+  const partes = [encabezado(p.icono, p.nombre, p.dato), crear("p", "", h.h), etiquetas(h.f)];
+  if (h.n) partes.push(crear("p", "extra", "🌟 Nació aquí: " + h.n));
+  const fiesta = proximasFiestas().find((f) => f.c === c);
+  if (fiesta) partes.push(crear("p", "extra", `🎉 ${fiesta.nombre} · ${fiesta.cuando}`));
+  if (amigos.length) partes.push(crear("p", "extra", "👥 Fue: " + amigos.join(", ")));
+  const si = misVisitadas().includes(c);
+  const accion = boton(si ? "✓ Visitada · Añadir recuerdo" : "Marcar como visitada", () => marcarVisitada(c, accion), "accion");
+  partes.push(accion);
+  mostrarFicha(colorDe(c), partes);
+  $("ficha").dataset.c = c;
+}
+
+function abrirSaona() {
+  mostrarFicha("azul", [
+    encabezado("🐚", "Isla Saona", "Parque Nacional Cotubanamá"),
+    crear("p", "", "Isla habitada por los taínos, hoy protegida. Pertenece a La Altagracia y se llega en bote desde Bayahíbe."),
+    etiquetas(["Piscinas naturales", "Estrellas de mar", "Playas de palmeras"]),
+    boton("Ver La Altagracia", () => abrirFicha(11), "accion"),
+  ]);
+  delete $("ficha").dataset.c;
 }
 
 function cerrarFicha() { $("ficha").hidden = true; }
 
-fetch("provincias.geojson?v=10").then((r) => r.json()).then((datos) => {
+// ---------- Inicio: fiestas y recomendaciones ----------
+const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+
+function proximasFiestas() {
+  const ahora = new Date();
+  const hoyDia = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate());
+  return FIESTAS.map(([m, d, mf, df, c, nombre]) => {
+    let anio = hoyDia.getFullYear();
+    if (new Date(anio, mf - 1, df) < hoyDia) anio++;
+    const inicio = new Date(anio, m - 1, d);
+    const faltan = Math.round((inicio - hoyDia) / 86400000);
+    const rango = m !== mf || d !== df ? ` al ${df} ${MESES[mf - 1]}` : "";
+    const cuando = faltan <= 0 ? "¡Ahora!" : faltan === 1 ? "Mañana" : `${d} ${MESES[m - 1]}${rango}`;
+    return { c, nombre, cuando, faltan };
+  }).sort((a, b) => a.faltan - b.faltan);
+}
+
+function pintarInicio() {
+  const fiestas = crear("article", "tarjeta fiestas");
+  fiestas.append(crear("h3", "", "📅 Próximas celebraciones"));
+  for (const f of proximasFiestas().slice(0, 4)) {
+    const p = PROVINCIAS.find((x) => x.c === f.c);
+    const fila = boton("", () => abrirFicha(f.c), "fiesta");
+    const texto = crear("span");
+    texto.append(crear("strong", "", f.nombre), crear("small", "", `${p.nombre} · ${f.cuando}`));
+    fila.append(crear("span", "icono", p.icono), texto);
+    fiestas.append(fila);
+  }
+  $("fiestas").replaceChildren(fiestas);
+
+  // Tres recomendaciones que cambian cada día, primero las que faltan
+  const mias = misVisitadas();
+  const dia = Math.floor(Date.now() / 86400000);
+  const faltan = PROVINCIAS.filter((p) => !mias.includes(p.c));
+  const fuente = faltan.length >= 3 ? faltan : PROVINCIAS;
+  $("articulos").replaceChildren(...[0, 1, 2].map((i) => {
+    const p = fuente[(dia * 3 + i * 11) % fuente.length];
+    const h = HISTORIAS[p.c];
+    const art = crear("article", "tarjeta articulo");
+    const portada = crear("div", "portada-art " + colorDe(p.c));
+    portada.append(crear("span", "", p.icono), crear("h3", "", `¿Ya conoces ${p.nombre}?`));
+    const pie = crear("div", "pie");
+    pie.append(boton("📖 Leer más", () => abrirFicha(p.c)), boton("🗺️ Ver en el mapa", () => { irA({ ...p }); mapa?.flyTo({ center: [p.lng, p.lat], zoom: 9.5 }); abrirFicha(p.c); }));
+    art.append(portada, crear("p", "nota", h.h), etiquetas(h.f), pie);
+    return art;
+  }));
+}
+
+fetch("provincias.geojson?v=11").then((r) => r.json()).then((datos) => {
   geo = datos;
   if (mapa?.getLayer("satelite")) capasProvincias(mapa.getStyle().layers.find((x) => x.type === "symbol")?.id);
   actualizarProvincias();
@@ -488,15 +559,14 @@ function mostrarVista(vista) {
   }
   if (vista !== "vMapa") {
     cerrarFicha();
-    if (marcando) cambiarMarcado(false);
   }
 }
 
 for (const b of document.querySelectorAll("nav button")) b.onclick = () => { avisar(""); mostrarVista(b.dataset.vista); };
 $("btnContador").onclick = () => mostrarVista("vProvincias");
 $("btnPublicar").onclick = () => {
-  mostrarVista("vMapa");
-  avisar("Toca «Marcar en el mapa» o «Estoy aquí».");
+  mostrarVista("vProvincias");
+  avisar("Marca la provincia que visitaste.");
 };
 mostrarVista("vInicio");
 
@@ -643,46 +713,6 @@ $("btnBorrar").onclick = async () => {
 };
 
 // ---------- Botones ----------
-function cambiarMarcado(valor) {
-  marcando = valor;
-  $("btnMarcar").classList.toggle("activo", valor);
-  avisar(valor ? "Toca el mapa en el lugar que visitaste." : "");
-}
-
-$("btnMarcar").onclick = () => {
-  if (!mapa) return avisar("El mapa no está disponible.");
-  cambiarMarcado(!marcando);
-};
-
-$("btnAqui").onclick = () => {
-  cambiarMarcado(false);
-  if (!navigator.geolocation) return avisar("Tu navegador no permite obtener la ubicación.");
-  avisar("Buscando tu ubicación…");
-  navigator.geolocation.getCurrentPosition(
-    ({ coords }) => {
-      avisar("");
-      const punto = { lat: coords.latitude, lng: coords.longitude };
-      const [[oeste, sur], [este, norte]] = ISLA;
-      if (punto.lng < oeste || punto.lng > este || punto.lat < sur || punto.lat > norte) {
-        return avisar("Tu ubicación está fuera de República Dominicana.");
-      }
-      irA(punto);
-      abrirFormulario(punto);
-    },
-    (error) => avisar(error.code === 1
-      ? "Permiso de ubicación denegado. Actívalo en los ajustes del navegador."
-      : "No se pudo obtener tu ubicación. Inténtalo de nuevo."),
-    { enableHighAccuracy: true, timeout: 15000 }
-  );
-};
-
-$("btnCapa").onclick = () => {
-  if (!mapa) return;
-  satelite = !satelite;
-  $("btnCapa").textContent = satelite ? "🗺️ Mapa" : "🛰️ Satélite";
-  if (mapa.getLayer("satelite")) mapa.setLayoutProperty("satelite", "visibility", satelite ? "visible" : "none");
-};
-
 $("btnIsla").onclick = () => {
   if (mapa) mapa.fitBounds(ISLA, { duration: 1200 });
 };

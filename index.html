@@ -4,13 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Anndando · Mis recuerdos de República Dominicana</title>
-  <link rel="icon" href="icono.png?v=10">
+  <link rel="icon" href="icono.png?v=11">
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-  <link rel="stylesheet" href="estilos.css?v=10">
+  <link rel="stylesheet" href="estilos.css?v=11">
 </head>
 <body>
   <header class="barra">
-    <img src="logo.webp?v=10" alt="Anndando" width="92" height="46">
+    <img src="logo.webp?v=11" alt="Anndando" width="92" height="46">
     <button id="btnContador" type="button">🏝️ <b id="numProv">0</b>/32 provincias</button>
     <button id="btnInvitar" type="button">➕<span class="oculto"> Invitar</span></button>
   </header>
@@ -18,12 +18,7 @@
   <main>
     <div id="mapa" aria-label="Mapa 3D de República Dominicana"></div>
     <div class="acciones solo-mapa">
-      <button id="btnCapa" type="button">🛰️ Satélite</button>
       <button id="btnIsla">Ver la isla</button>
-    </div>
-    <div class="acciones abajo solo-mapa">
-      <button id="btnMarcar" class="principal">📍 Marcar en el mapa</button>
-      <button id="btnAqui" class="principal">🧭 Estoy aquí</button>
     </div>
 
     <section id="vInicio" class="vista-app">
@@ -31,6 +26,8 @@
         <img class="miCara" alt="">
         <button id="btnPublicar" type="button">¿Dónde estuviste?</button>
       </div>
+      <div id="fiestas"></div>
+      <div id="articulos"></div>
       <div id="lista"></div>
     </section>
 
@@ -102,7 +99,7 @@
 
   <dialog id="dialogoPerfil">
     <form id="formPerfil">
-      <img class="logo" src="logo.webp?v=10" alt="Anndando" width="260" height="134" style="max-width:100%;height:auto">
+      <img class="logo" src="logo.webp?v=11" alt="Anndando" width="260" height="134" style="max-width:100%;height:auto">
       <h2>Tu perfil</h2>
       <label>Tu nombre
         <input id="usuario" required maxlength="24" placeholder="Ej. Jeff" autocomplete="nickname">
@@ -125,9 +122,10 @@
   </dialog>
 
   <script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-  <script src="provincias.js?v=10"></script>
-  <script src="avatares.js?v=10"></script>
+  <script src="provincias.js?v=11"></script>
+  <script src="historias.js?v=11"></script>
+  <script src="avatares.js?v=11"></script>
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script src="app.js?v=10"></script>
+  <script src="app.js?v=11"></script>
 </body>
 </html>
