@@ -16,7 +16,9 @@ let fotosActuales = [];
 let procesando = Promise.resolve();
 const enlaces = new Map(); // ruta de foto -> enlace temporal
 let huella = "";
-let visitas = [];        // provincias tachadas por el grupo
+let visitas = [];        // provincias tachadas por mí y mis amigos
+let ocultos = [];        // lugares de amigos que quité de mi mapa
+let amigoElegido = null;
 let geo = null;          // límites de las provincias
 let marcasProv = [];
 const CRITERIOS = [["comida", "Comida"], ["ambiente", "Ambiente"], ["estadia", "Estadía"], ["atracciones", "Atracciones"]];
@@ -124,12 +126,14 @@ async function cargar() {
   if (!yo) return;
   const filas = revisar(await nube.from("lugares").select().order("fecha", { ascending: false }));
   await firmar(filas.flatMap((l) => l.fotos));
-  lugares = filas.map((l) => ({ ...l, rutas: l.fotos, fotos: l.fotos.map((r) => enlaces.get(r)?.url).filter(Boolean) }));
   const marcadas = revisar(await nube.from("visitas").select());
-  const nueva = JSON.stringify([gente, filas, marcadas]);
+  const quitados = revisar(await nube.from("ocultos").select()).map((o) => o.lugar_id);
+  lugares = filas.filter((l) => !quitados.includes(l.id)).map((l) => ({ ...l, rutas: l.fotos, fotos: l.fotos.map((r) => enlaces.get(r)?.url).filter(Boolean) }));
+  const nueva = JSON.stringify([gente, filas, marcadas, quitados]);
   if (nueva === huella) return;
   huella = nueva;
   visitas = marcadas;
+  ocultos = quitados;
   mostrarPerfil();
   pintar();
 }
@@ -237,12 +241,66 @@ function publicacion(lugar) {
     boton("🗺️ Ver en el mapa", () => irA(lugar)),
     boton(esMio(lugar) ? "✏️ Editar" : "👁️ Ver", () => abrirFormulario(lugar)),
   );
+  if (!esMio(lugar)) pie.append(boton("🗑️ Quitar", () => ocultar(lugar)));
   tarjeta.append(pie);
   return tarjeta;
 }
 
 function llenar(id, elementos, vacio) {
   $(id).replaceChildren(...(elementos.length ? elementos : [crear("p", "vacio", vacio)]));
+}
+
+// ---------- Amigos ----------
+async function ocultar(lugar) {
+  if (!confirm(`¿Quitar «${lugar.nombre}» de tu mapa? Tu amigo lo seguirá viendo.`)) return false;
+  try {
+    revisar(await nube.from("ocultos").insert({ user_id: yo.user_id, lugar_id: lugar.id }));
+    await cargar();
+    return true;
+  } catch { avisar("No se pudo quitar. Revisa tu conexión."); return false; }
+}
+
+async function eliminarAmigo(amigo) {
+  if (!confirm(`¿Eliminar a ${amigo.nombre} de tus amigos? Dejarán de verse mutuamente.`)) return;
+  try {
+    revisar(await nube.rpc("quitar_amigo", { p_amigo: amigo.user_id }));
+    amigoElegido = null;
+    await cargar();
+  } catch { avisar("No se pudo eliminar. Revisa tu conexión."); }
+}
+
+async function agregarAmigo(codigo) {
+  try {
+    const nombre = revisar(await nube.rpc("agregar_amigo", { p_codigo: codigo }));
+    await cargar();
+    avisar(`Ahora tú y ${nombre} son amigos 🎉`);
+    return true;
+  } catch { avisar("Ese código de invitación no es válido."); return false; }
+}
+
+function pintarAmigos() {
+  const amigos = [...miembros.values()].filter((m) => m.user_id !== yo?.user_id);
+  $("insignia").textContent = amigos.length > 99 ? "99+" : amigos.length;
+  $("insignia").hidden = !amigos.length;
+  llenar("amigos", amigos.map((m) => {
+    const cuantos = lugares.filter((l) => l.user_id === m.user_id).length;
+    const fila = crear("div", "amigo tarjeta");
+    const ver = boton("", () => {
+      amigoElegido = amigoElegido === m.user_id ? null : m.user_id;
+      pintarAmigos();
+    }, "ver");
+    const texto = crear("span");
+    texto.append(crear("strong", "", m.nombre), crear("small", "", cuantos === 1 ? "1 lugar" : `${cuantos} lugares`));
+    ver.append(imagen(m.foto, "cara"), texto);
+    ver.setAttribute("aria-expanded", amigoElegido === m.user_id);
+    fila.append(ver, boton("Eliminar", () => eliminarAmigo(m), "peligro"));
+    return fila;
+  }), "Todavía no tienes amigos. ¡Invita al primero!");
+  if (amigoElegido && miembros.has(amigoElegido)) {
+    llenar("delAmigo", lugares.filter((l) => l.user_id === amigoElegido).map(publicacion), "No tiene lugares en tu mapa.");
+  } else {
+    $("delAmigo").replaceChildren();
+  }
 }
 
 // ---------- Provincias ----------
@@ -387,7 +445,7 @@ function abrirFicha(c) {
 
 function cerrarFicha() { $("ficha").hidden = true; }
 
-fetch("provincias.geojson?v=9").then((r) => r.json()).then((datos) => {
+fetch("provincias.geojson?v=10").then((r) => r.json()).then((datos) => {
   geo = datos;
   if (mapa?.getLayer("satelite")) capasProvincias(mapa.getStyle().layers.find((x) => x.type === "symbol")?.id);
   actualizarProvincias();
@@ -400,6 +458,9 @@ function pintar() {
   llenar("lista", lugares.map(publicacion), "Aún no hay lugares. ¡Comparte el primero!");
   llenar("misLugares", mios.map(publicacion), "Todavía no has marcado lugares.");
   actualizarProvincias();
+  pintarAmigos();
+  $("btnRestaurar").hidden = !ocultos.length;
+  $("btnRestaurar").textContent = `↩️ Recuperar lugares quitados (${ocultos.length})`;
 
   marcadores.forEach((m) => m.remove());
   marcadores = [];
@@ -453,7 +514,8 @@ function abrirFormulario(lugar) {
   for (const id of ["nombre", "fecha", "nota"]) $(id).readOnly = !mio;
   $("fotos").parentElement.hidden = !mio;
   $("btnGuardar").hidden = !mio;
-  $("btnBorrar").hidden = !mio || !lugar.id;
+  $("btnBorrar").hidden = !lugar.id;
+  $("btnBorrar").textContent = mio ? "Borrar lugar" : "Quitar de mi mapa";
   $("btnCancelar").textContent = mio ? "Cancelar" : "Cerrar";
   puntos = { ...(lugar.calificaciones || {}) };
   pintarEstrellas(mio);
@@ -567,6 +629,10 @@ $("formulario").onsubmit = async (e) => {
 $("btnCancelar").onclick = () => $("dialogo").close();
 
 $("btnBorrar").onclick = async () => {
+  if (!esMio(actual)) {
+    if (await ocultar(actual)) $("dialogo").close();
+    return;
+  }
   if (!confirm("¿Borrar este lugar con sus fotos y notas?")) return;
   try {
     revisar(await nube.from("lugares").delete().eq("id", actual.id));
@@ -687,26 +753,55 @@ $("formPerfil").onsubmit = async (e) => {
     await cargar();
     if (!yo) throw new Error("sin perfil");
     $("dialogoPerfil").close();
+    history.replaceState(null, "", location.pathname + location.search);
     await subirLocales();
     await cargar();
   } catch (error) {
     const m = String(error.message || "") + " " + String(error.code || "");
-    $("errorPerfil").textContent = m.includes("codigo_invalido") ? "Ese código de grupo no es correcto."
+    $("errorPerfil").textContent = m.includes("codigo_invalido") ? "Ese código de invitación no es válido."
       : m.includes("nonymous") ? "Falta activar el acceso anónimo en Supabase."
       : "No se pudo entrar. Revisa tu conexión.";
   }
   $("btnEntrar").disabled = false;
 };
 
-$("btnInvitar").onclick = async () => {
+async function invitar() {
+  if (!yo) return abrirPerfil();
   let enlace;
   try {
-    const { codigo } = revisar(await nube.from("grupos").select("codigo").single());
+    const { codigo } = revisar(await nube.from("invitaciones").select("codigo").single());
     enlace = `${location.origin}${location.pathname}#codigo=${codigo}`;
   } catch { return avisar("No se pudo crear la invitación."); }
-  try { await navigator.clipboard.writeText(enlace); avisar("Enlace de invitación copiado. Envíaselo solo a tus amigos."); }
+  if (navigator.share) {
+    try { await navigator.share({ title: "Anndando", text: "Agrégame en Anndando", url: enlace }); return; }
+    catch (error) { if (error.name === "AbortError") return; }
+  }
+  try { await navigator.clipboard.writeText(enlace); avisar("Enlace copiado. Envíaselo a tu amigo."); }
   catch { prompt("Copia este enlace:", enlace); }
+}
+$("btnInvitar").onclick = $("btnInvitar2").onclick = invitar;
+
+$("formAmigo").onsubmit = async (e) => {
+  e.preventDefault();
+  if (!yo) return abrirPerfil();
+  if (await agregarAmigo($("codigoAmigo").value)) $("codigoAmigo").value = "";
 };
+
+$("btnRestaurar").onclick = async () => {
+  try {
+    revisar(await nube.from("ocultos").delete().eq("user_id", yo.user_id));
+    await cargar();
+  } catch { avisar("No se pudo recuperar. Revisa tu conexión."); }
+};
+
+// Si abro el enlace de un amigo teniendo ya perfil
+async function revisarInvitacion() {
+  const codigo = new URLSearchParams(location.hash.slice(1)).get("codigo");
+  if (!yo || !codigo) return;
+  history.replaceState(null, "", location.pathname + location.search);
+  if (confirm("¿Aceptar esta invitación de amistad?")) await agregarAmigo(codigo);
+}
+window.addEventListener("hashchange", revisarInvitacion);
 
 $("btnPerfil").onclick = abrirPerfil;
 $("btnCerrarPerfil").onclick = () => $("dialogoPerfil").close();
@@ -734,6 +829,7 @@ document.addEventListener("visibilitychange", refrescar);
   try {
     await cargar();
     if (!yo) abrirPerfil();
+    else await revisarInvitacion();
   } catch {
     avisar("No se pudo cargar el grupo. Revisa tu conexión y recarga.");
   }

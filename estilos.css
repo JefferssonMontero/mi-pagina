@@ -138,3 +138,19 @@ li.hecha .check { background: #34c759; border-color: #34c759; color: #fff; anima
 .estrella:disabled { opacity: 1; cursor: default; }
 .calificaciones { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 2px 14px; padding: 0 12px 12px; font-size: 0.85rem; color: #65676b; }
 .oro { color: #f5b301; letter-spacing: 2px; }
+
+/* ---------- Amigos ---------- */
+nav { grid-template-columns: repeat(5, 1fr); }
+nav button { min-width: 0; padding-left: 0; padding-right: 0; font-size: 0.7rem; }
+.ayuda { color: #65676b; font-size: 0.85rem; padding: 0 4px 8px; }
+.agregar { padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+#formAmigo { display: flex; gap: 8px; }
+#formAmigo input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 8px 10px; border: 1px solid #ccd0d5; border-radius: 8px; }
+.amigo .ver { flex: 1; min-width: 0; display: flex; gap: 10px; align-items: center; text-align: left; background: none; padding: 0; }
+.amigo button.peligro { margin: 0; }
+.pie button { padding-left: 4px; padding-right: 4px; font-size: 0.85rem; }
+/* estrellas más grandes y sin cortes en pantallas pequeñas */
+#estrellas { min-width: 0; padding: 0; }
+#estrellas .fila { flex-direction: column; align-items: stretch; margin-top: 6px; }
+#estrellas .fila > div { display: flex; }
+.estrella { flex: 1; width: auto; min-height: 48px; font-size: 2.1rem; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
