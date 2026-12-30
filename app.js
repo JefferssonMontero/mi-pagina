@@ -1,5 +1,5 @@
 const $ = (id) => document.getElementById(id);
-const ISLA = [[-72.1, 17.45], [-68.25, 20.0]]; // República Dominicana
+const ISLA = [[-72.15, 17.38], [-68.15, 20.06]]; // Solo República Dominicana y sus islas (Saona, Beata, Catalina)
 // Claves públicas: la privacidad la protegen las reglas de la base de datos
 const SUPABASE_URL = "https://derhuzahmsuezizfjnyh.supabase.co";
 const SUPABASE_KEY = "sb_publishable_y2mgerQTFht_0ocHlaEThQ_jHW1PrtL";
@@ -21,6 +21,8 @@ const videosLocales = new Set();
 let amigoElegido = null;
 let geo = null;          // límites de las provincias
 let marcasProv = [];
+let rdContorno = null;   // contorno oficial de RD para ocultar otros países
+let reacciones = [];     // filas de la tabla "reacciones" (user_id, ruta, emoji)
 const CRITERIOS = [["comida", "Comida"], ["ambiente", "Ambiente"], ["estadia", "Estadía"], ["atracciones", "Atracciones"]];
 let puntos = {};         // estrellas del formulario
 
@@ -30,6 +32,60 @@ const avisar = (texto) => {
   clearTimeout(relojAviso);
   if (texto) relojAviso = setTimeout(() => { $("aviso").textContent = ""; }, 6000);
 };
+
+// ---------- Ventanas emergentes propias de la página (sin alert/confirm/prompt del navegador) ----------
+function avisarModal(texto, titulo = "Aviso") {
+  avisar("");
+  $("modalAvisoTitulo").textContent = titulo;
+  $("modalAvisoTexto").textContent = texto;
+  if (!$("modalAviso").open) $("modalAviso").showModal();
+  $("modalAvisoOk").focus();
+}
+
+let confirmarPendiente = null;
+function confirmarModal({ titulo = "Confirmar", texto = "", aceptar = "Aceptar", peligro = false }) {
+  return new Promise((resolver) => {
+    if (confirmarPendiente) { const ant = confirmarPendiente; confirmarPendiente = null; ant(false); }
+    confirmarPendiente = resolver;
+    $("modalConfTitulo").textContent = titulo;
+    $("modalConfTexto").textContent = texto;
+    const btn = $("modalConfAceptar");
+    btn.textContent = aceptar;
+    btn.className = peligro ? "peligro-solido" : "principal";
+    if (!$("modalConfirmar").open) $("modalConfirmar").showModal();
+    $("modalConfCancelar").focus();
+  });
+}
+
+function cerrarConfirmarModal(valor) {
+  const resolver = confirmarPendiente;
+  confirmarPendiente = null;
+  if ($("modalConfirmar").open) $("modalConfirmar").close();
+  if (resolver) resolver(valor);
+}
+
+function mostrarEnlaceModal(enlace) {
+  $("modalEnlaceInput").value = enlace;
+  if (!$("modalEnlace").open) $("modalEnlace").showModal();
+  $("modalEnlaceInput").focus();
+  $("modalEnlaceInput").select();
+}
+
+$("modalAvisoOk").onclick = () => $("modalAviso").close();
+$("modalAviso").onclick = (e) => { if (e.target === $("modalAviso")) $("modalAviso").close(); };
+$("modalConfAceptar").onclick = () => cerrarConfirmarModal(true);
+$("modalConfCancelar").onclick = () => cerrarConfirmarModal(false);
+$("modalConfirmar").addEventListener("cancel", (e) => { e.preventDefault(); cerrarConfirmarModal(false); });
+$("modalConfirmar").addEventListener("close", () => { if (confirmarPendiente) { const r = confirmarPendiente; confirmarPendiente = null; r(false); } });
+$("modalConfirmar").onclick = (e) => { if (e.target === $("modalConfirmar")) cerrarConfirmarModal(false); };
+$("modalEnlaceCerrar").onclick = () => $("modalEnlace").close();
+$("modalEnlace").onclick = (e) => { if (e.target === $("modalEnlace")) $("modalEnlace").close(); };
+$("modalEnlaceCopiar").onclick = async () => {
+  const enlace = $("modalEnlaceInput").value;
+  try { await navigator.clipboard.writeText(enlace); $("modalEnlace").close(); avisar("Enlace copiado. Envíaselo a tu amigo."); }
+  catch { $("modalEnlaceInput").focus(); $("modalEnlaceInput").select(); avisar("Mantén pulsado el enlace para copiarlo."); }
+};
+
 const revisar = ({ data, error }) => { if (error) throw error; return data; };
 const esMio = (lugar) => !lugar.user_id || (yo && lugar.user_id === yo.user_id);
 const autor = (lugar) => miembros.get(lugar.user_id) || yo || { nombre: "Alguien", foto: CARAS.Perro };
@@ -42,13 +98,14 @@ function crearMapa() {
     container: "mapa",
     style: "https://tiles.openfreemap.org/styles/liberty",
     bounds: ISLA,
+    fitBoundsOptions: { padding: 22 },
     pitch: 0,
     maxPitch: 0,
     dragRotate: false,
     pitchWithRotate: false,
     touchPitch: false,
-    minZoom: 5.5,
-    maxBounds: [[-79, 14], [-64, 23]],
+    minZoom: 6.8,
+    maxBounds: [[-72.6, 16.9], [-67.65, 20.55]],
   });
   mapa.touchZoomRotate.disableRotation();
 
@@ -63,10 +120,19 @@ function crearMapa() {
     const primerTexto = mapa.getStyle().layers.find((c) => c.type === "symbol");
     mapa.addLayer({ id: "satelite", type: "raster", source: "satelite" }, primerTexto && primerTexto.id);
     capasProvincias(primerTexto && primerTexto.id);
+    capaMascaraRD();
     crearIconos();
+    ajustarMinZoom();
+    mapa.fitBounds(ISLA, { padding: 22, duration: 0 });
   });
   mapa.on("zoom", () => $("mapa").classList.toggle("lejos", mapa.getZoom() < 8.5));
   $("mapa").classList.add("lejos");
+
+  let relojTamano = null;
+  window.addEventListener("resize", () => {
+    clearTimeout(relojTamano);
+    relojTamano = setTimeout(() => { if (mapa) { ajustarMinZoom(); mapa.resize(); } }, 250);
+  });
 
   mapa.on("click", (e) => {
     const { lng, lat } = e.lngLat;
@@ -74,6 +140,55 @@ function crearMapa() {
     const c = provinciaDe(lng, lat);
     return c ? abrirFicha(c) : cerrarFicha();
   });
+}
+
+// Impide alejar el zoom más allá del encuadre de RD para que nunca se vea Haití ni otros países
+function ajustarMinZoom() {
+  if (!mapa || !mapa.getStyle()) return;
+  const cam = mapa.cameraForBounds(ISLA, { padding: 22 });
+  const z = cam && typeof cam.zoom === "number" ? cam.zoom : 7.4;
+  mapa.setMinZoom(z);
+  if (mapa.getZoom() < z) mapa.jumpTo({ center: mapa.getCenter(), zoom: z });
+}
+
+// Un solo polígono que tapa el mundo entero salvo los huecos de RD y sus islas
+function datosMascaraRD() {
+  if (!rdContorno) return { type: "FeatureCollection", features: [] };
+  const huecos = [];
+  for (const f of rdContorno.features || []) {
+    const g = f.geometry;
+    const partes = g.type === "MultiPolygon" ? g.coordinates : [g.coordinates];
+    for (const p of partes) if (p[0] && p[0].length >= 4) huecos.push(p[0]);
+  }
+  const mundo = [[-179.9, -85], [179.9, -85], [179.9, 85], [-179.9, 85], [-179.9, -85]];
+  return {
+    type: "FeatureCollection",
+    features: [{ type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [mundo, ...huecos] } }],
+  };
+}
+
+// Capas opacas por encima del satélite y de las etiquetas: solo se ve territorio dominicano
+function capaMascaraRD() {
+  if (!mapa || !mapa.getStyle() || !rdContorno) return;
+  const datos = datosMascaraRD();
+  if (!mapa.getSource("mascara-mundo")) mapa.addSource("mascara-mundo", { type: "geojson", data: datos });
+  else mapa.getSource("mascara-mundo").setData(datos);
+  if (!mapa.getLayer("mascara-mundo-fill")) {
+    mapa.addLayer({
+      id: "mascara-mundo-fill",
+      type: "fill",
+      source: "mascara-mundo",
+      paint: { "fill-color": "#82c4e6", "fill-opacity": 1 },
+    });
+  }
+  if (!mapa.getLayer("mascara-rd-borde")) {
+    mapa.addLayer({
+      id: "mascara-rd-borde",
+      type: "line",
+      source: "mascara-mundo",
+      paint: { "line-color": "#075985", "line-width": 1.8, "line-opacity": 0.85 },
+    });
+  }
 }
 
 function irA(lugar) {
@@ -104,13 +219,110 @@ async function cargar() {
   const filas = revisar(await nube.from("lugares").select().order("fecha", { ascending: false }));
   await firmar(filas.flatMap((l) => l.fotos));
   const marcadas = revisar(await nube.from("visitas").select());
-  lugares = filas.map((l) => ({ ...l, rutas: l.fotos, fotos: l.fotos.map((r) => enlaces.get(r)?.url).filter(Boolean) }));
-  const nueva = JSON.stringify([gente, filas, marcadas]);
+  const listaReacciones = await cargarReaccionesNube();
+  lugares = filas.map((l) => {
+    const pares = l.fotos.map((r) => ({ ruta: r, url: enlaces.get(r)?.url })).filter((p) => p.url);
+    return { ...l, rutas: l.fotos, fotos: pares.map((p) => p.url), pares };
+  });
+  const nueva = JSON.stringify([gente, filas, marcadas, listaReacciones]);
   if (nueva === huella) return;
   huella = nueva;
   visitas = marcadas;
+  reacciones = listaReacciones;
   mostrarPerfil();
   pintar();
+  if (historia && $("visor").open) renderizarReacciones();
+}
+
+// ---------- Respaldo local y protección de reacciones recientes ----------
+const pendientesReaccion = new Map(); // ruta -> { emoji, hasta }: protege un clic reciente de un refresco que aún no lo refleja
+
+function leerEstadoLocalReacciones() {
+  try {
+    const raw = JSON.parse(localStorage.getItem("anndando_reacciones") || "null");
+    if (Array.isArray(raw)) return { mias: raw, borradas: [] }; // formato anterior
+    if (raw && typeof raw === "object") return { mias: raw.mias || [], borradas: raw.borradas || [] };
+  } catch {}
+  return { mias: [], borradas: [] };
+}
+
+function escribirEstadoLocalReacciones(estado) {
+  try { localStorage.setItem("anndando_reacciones", JSON.stringify(estado)); } catch {}
+}
+
+function guardarReaccionesLocales() {
+  if (!yo) return;
+  const prev = leerEstadoLocalReacciones();
+  const mias = reacciones.filter((r) => r.user_id === yo.user_id).slice(-500);
+  // Si vuelvo a poner una reacción en una foto, ya no está borrada
+  const borradas = prev.borradas.filter((ruta) => !mias.some((m) => m.ruta === ruta)).slice(-300);
+  escribirEstadoLocalReacciones({ mias, borradas });
+}
+
+function marcarBorradaLocal(ruta) {
+  if (!yo) return;
+  const prev = leerEstadoLocalReacciones();
+  const borradas = [...new Set([...prev.borradas, ruta])].slice(-300);
+  const mias = prev.mias.filter((m) => !(m.user_id === yo.user_id && m.ruta === ruta));
+  escribirEstadoLocalReacciones({ mias, borradas });
+}
+
+function reaccionDeUsuarioEn(lista, userId, ruta) {
+  for (let i = lista.length - 1; i >= 0; i--) {
+    const r = lista[i];
+    if (r.user_id === userId && r.ruta === ruta) return r.emoji;
+  }
+  return null;
+}
+
+async function cargarReaccionesNube() {
+  let datos = [];
+  let okNube = false;
+  if (nube) {
+    try {
+      const r = await nube.from("reacciones").select("user_id,ruta,emoji");
+      if (!r.error && Array.isArray(r.data)) { datos = r.data; okNube = true; }
+    } catch {}
+  }
+  const estado = leerEstadoLocalReacciones();
+  const borradas = new Set(estado.borradas);
+  const ahora = Date.now();
+
+  // Limpiar tareas pendientes que la nube ya confirmó (o que expiraron)
+  if (yo) {
+    for (const ruta of [...borradas]) {
+      if (okNube && reaccionDeUsuarioEn(datos, yo.user_id, ruta) === null) {
+        borradas.delete(ruta);
+      } else {
+        datos = datos.filter((r) => !(r.user_id === yo.user_id && r.ruta === ruta));
+      }
+    }
+    for (const [ruta, p] of pendientesReaccion) {
+      const enNube = reaccionDeUsuarioEn(datos, yo.user_id, ruta);
+      if (okNube && enNube === p.emoji) {
+        pendientesReaccion.delete(ruta);
+      } else if (ahora < p.hasta) {
+        datos = datos.filter((r) => !(r.user_id === yo.user_id && r.ruta === ruta));
+        if (p.emoji) datos.push({ user_id: yo.user_id, ruta, emoji: p.emoji });
+      } else {
+        pendientesReaccion.delete(ruta);
+      }
+    }
+    if (borradas.size !== estado.borradas.length) {
+      escribirEstadoLocalReacciones({ mias: estado.mias, borradas: [...borradas] });
+    }
+  }
+
+  // Unir reacciones de la nube con las mías guardadas en este dispositivo
+  const salida = [...datos];
+  const vistas = new Set(datos.map((r) => `${r.user_id}|${r.ruta}|${r.emoji}`));
+  for (const r of estado.mias) {
+    if (!r || !r.ruta || !r.emoji) continue;
+    if (yo && r.user_id === yo.user_id && (borradas.has(r.ruta) || pendientesReaccion.has(r.ruta))) continue;
+    const k = `${r.user_id}|${r.ruta}|${r.emoji}`;
+    if (!vistas.has(k) && (!yo || r.user_id === yo.user_id)) { vistas.add(k); salida.push(r); }
+  }
+  return salida;
 }
 
 // Sube las fotos nuevas y guarda el lugar
@@ -249,7 +461,13 @@ function llenar(id, elementos, vacio) {
 
 // ---------- Amigos ----------
 async function eliminarAmigo(amigo) {
-  if (!confirm(`¿Eliminar a ${amigo.nombre} de tus amigos? Dejarán de verse mutuamente.`)) return;
+  const ok = await confirmarModal({
+    titulo: "Eliminar amigo",
+    texto: `¿Eliminar a ${amigo.nombre} de tus amigos? Dejarán de verse mutuamente.`,
+    aceptar: "Eliminar",
+    peligro: true,
+  });
+  if (!ok) return;
   try {
     revisar(await nube.rpc("quitar_amigo", { p_amigo: amigo.user_id }));
     amigoElegido = null;
@@ -426,7 +644,7 @@ function capasProvincias(antesDe) {
   mapa.addLayer({ id: "prov-visitadas", type: "fill", source: "provincias", filter: ["in", ["get", "c"], ["literal", misVisitadas()]],
     paint: { "fill-color": "#34c759", "fill-opacity": 0.35 } }, antesDe);
   mapa.addLayer({ id: "prov-linea", type: "line", source: "provincias",
-    paint: { "line-color": "#8e5bb5", "line-width": 1.4, "line-opacity": 0.85 } }, antesDe);
+    paint: { "line-color": "#0284c7", "line-width": 1.4, "line-opacity": 0.85 } }, antesDe);
 }
 
 function crearIconos() {
@@ -448,9 +666,15 @@ function crearIconos() {
   actualizarProvincias();
 }
 
-function desmarcar(c) {
+async function desmarcar(c) {
   const p = PROVINCIAS.find((x) => x.c === c);
-  if (confirm(`¿Desmarcar ${p.nombre}? Tus recuerdos y fotos no se borran.`)) alternar(c);
+  if (!p) return;
+  const ok = await confirmarModal({
+    titulo: "Desmarcar provincia",
+    texto: `¿Desmarcar ${p.nombre}? Tus recuerdos y fotos no se borran.`,
+    aceptar: "Desmarcar",
+  });
+  if (ok) alternar(c);
 }
 
 // Marcar como visitada abre de una vez el recuerdo (fotos, notas y estrellas)
@@ -468,6 +692,7 @@ const colorDe = (c) => ["rojo", "azul", "blanco"][c % 3];
 function mostrarFicha(color, partes) {
   const ficha = $("ficha");
   clearTimeout(cierre);
+  document.body.classList.add("con-ficha");
   ficha.className = color;
   ficha.replaceChildren(boton("×", () => cerrarFicha(), "cerrar"), ...partes);
   ficha.hidden = false;
@@ -519,18 +744,26 @@ function abrirSaona() {
 function cerrarFicha(alInstante) {
   const ficha = $("ficha");
   clearTimeout(cierre);
+  document.body.classList.remove("con-ficha");
   if (ficha.hidden) return;
   if (alInstante === true) { ficha.hidden = true; return; }
   ficha.classList.add("cerrando");
   cierre = setTimeout(() => { ficha.hidden = true; ficha.classList.remove("cerrando"); }, 260);
 }
 
-// ---------- Lugares visitados, como historias ----------
-let historia = null; // { c, fotos, i, reloj }
+// ---------- Lugares visitados, como historias de Instagram (con reacciones) ----------
+let historia = null; // { c, usuario, fotos, i, reloj, restante, inicioTick, token }
+const DURACION_HISTORIA = 5000;
+const EMOJIS_RAPIDOS = ["❤️", "😂", "😍", "😮", "🔥", "👏"];
+const EMOJIS_EXTRA = ["🥰", "🤩", "🙌", "💯", "✨", "😎", "🤣", "🥳", "🫶", "👍", "🙏", "🎉", "🌴", "🏖️", "☀️", "🍻", "😊", "😅", "😭", "🤔", "😢", "🤯"];
+let colaReacciones = Promise.resolve();
 
 const lugaresDe = (c) => lugares.filter((l) => provinciaDe(l.lng, l.lat) === c);
 const fotosDe = (c, usuario) =>
-  lugaresDe(c).filter((l) => l.user_id === usuario).flatMap((l) => l.fotos.map((src) => ({ src, lugar: l })));
+  lugaresDe(c).filter((l) => l.user_id === usuario).flatMap((l) => {
+    const pares = l.pares || l.fotos.map((src, i) => ({ ruta: (l.rutas || [])[i] || src, url: src }));
+    return pares.filter((p) => p.url).map((p) => ({ src: p.url, ruta: p.ruta, lugar: l }));
+  });
 
 function burbuja(p, usuario) {
   const fotos = fotosDe(p.c, usuario);
@@ -545,9 +778,22 @@ function pintarHistorias() {
   const mias = yo ? PROVINCIAS.filter((p) => visito(p.c, yo.user_id) || fotosDe(p.c, yo.user_id).length) : [];
   llenar("historias", mias.map((p) => burbuja(p, yo.user_id)), "Marca tu primera provincia para verla aquí.");
 
-  // Provincias de mis amigos (las fotos se ven solo en su perfil)
+  // Burbujas de historias de amigos (como Instagram) + lista de amigos debajo
   const amigos = [...miembros.values()].filter((m) => m.user_id !== yo?.user_id);
   $("deAmigos").hidden = !amigos.length;
+  const burbujas = [];
+  for (const m of amigos) {
+    const suyas = PROVINCIAS.filter((p) => fotosDe(p.c, m.user_id).length || visito(p.c, m.user_id));
+    suyas.sort((a, b) => (fotosDe(b.c, m.user_id).length ? 1 : 0) - (fotosDe(a.c, m.user_id).length ? 1 : 0));
+    for (const p of suyas) {
+      const b = burbuja(p, m.user_id);
+      b.title = `Historia de ${m.nombre} · ${p.nombre}`;
+      b.append(imagen(m.foto, "insignia-cara", m.nombre));
+      burbujas.push(b);
+    }
+  }
+  $("burbujasAmigos").replaceChildren(...burbujas);
+
   $("listaDeAmigos").replaceChildren(...amigos.map((m) => {
     const fila = boton("", () => verPerfil(m.user_id), "fila-amigo");
     const texto = crear("span");
@@ -560,48 +806,294 @@ function pintarHistorias() {
 }
 
 function abrirHistoria(c, usuario) {
-  historia = { c, usuario, fotos: fotosDe(c, usuario), i: 0 };
-  $("visor").showModal();
+  alternarMasEmojis(false, true);
+  historia = { c, usuario, fotos: fotosDe(c, usuario), i: 0, reloj: null, restante: DURACION_HISTORIA, inicioTick: Date.now(), token: 0 };
+  if (!$("visor").open) $("visor").showModal();
   mostrarHistoria();
+  // Traer las reacciones más recientes al abrir la historia
+  cargarReaccionesNube().then((lista) => {
+    if (historia && $("visor").open) { reacciones = lista; renderizarReacciones(); }
+  }).catch(() => {});
 }
 
 function mostrarHistoria() {
+  if (!historia) return;
   clearTimeout(historia.reloj);
+  historia.reloj = null;
+  alternarMasEmojis(false, true);
   const p = PROVINCIAS.find((x) => x.c === historia.c);
+  if (!p) return cerrarHistoria();
+  const dueno = historia.usuario === yo?.user_id
+    ? (yo || { nombre: "Tú", foto: CARAS.Perro })
+    : (miembros.get(historia.usuario) || { nombre: "Amigo", foto: CARAS.Perro });
+  $("visorCara").src = dueno.foto;
+  $("visorTitulo").textContent = `${dueno.nombre} · ${p.icono} ${p.nombre}`;
   const actualFoto = historia.fotos[historia.i];
-  $("barras").replaceChildren(...historia.fotos.map((_, i) => crear("i", i < historia.i ? "lista" : i === historia.i ? "activa" : "")));
-  $("visorTitulo").textContent = `${p.icono} ${p.nombre}`;
   if (!actualFoto) {
+    $("barras").replaceChildren();
     const vacio = crear("div", "sin-fotos");
     vacio.append(crear("span", "", p.icono), crear("p", "", "Todavía no hay fotos de " + p.nombre));
     if (historia.usuario === yo?.user_id) vacio.append(boton("Añadir fotos", () => { cerrarHistoria(); marcarVisitada(p.c); }, "principal"));
     $("escena").replaceChildren(vacio);
     $("visorPie").textContent = "";
+    renderizarReacciones();
     return;
   }
+  $("barras").replaceChildren(...historia.fotos.map((_, i) => crear("i", i < historia.i ? "lista" : i === historia.i ? "activa" : "")));
   const el = medio(actualFoto.src, "", "Recuerdo de " + p.nombre);
   if (el.tagName === "VIDEO") { el.autoplay = true; el.loop = true; el.muted = true; el.controls = false; }
   else el.loading = "eager";
   $("escena").replaceChildren(el);
   $("visorPie").textContent = `${frase(actualFoto.lugar)}${actualFoto.lugar.nota ? " · " + actualFoto.lugar.nota : ""}`;
-  historia.reloj = setTimeout(() => moverHistoria(1), 5000);
+  historia.restante = DURACION_HISTORIA;
+  programarRelojHistoria();
+  renderizarReacciones();
+}
+
+function programarRelojHistoria() {
+  if (!historia || !historia.fotos.length || !$("visor").open) return;
+  clearTimeout(historia.reloj);
+  const ms = Math.max(300, historia.restante || DURACION_HISTORIA);
+  historia.restante = ms;
+  historia.inicioTick = Date.now();
+  $("visor").classList.remove("pausado");
+  historia.reloj = setTimeout(() => { historia.reloj = null; moverHistoria(1); }, ms);
+}
+
+function pausarRelojHistoria() {
+  if (!historia || !historia.reloj) return;
+  clearTimeout(historia.reloj);
+  historia.reloj = null;
+  historia.restante = Math.max(400, historia.restante - (Date.now() - historia.inicioTick));
+  $("visor").classList.add("pausado");
 }
 
 function moverHistoria(paso) {
   if (!historia) return;
+  clearTimeout(relojToqueEscena);
+  relojToqueEscena = null;
   const i = historia.i + paso;
   if (i >= historia.fotos.length) return cerrarHistoria();
   historia.i = Math.max(0, i);
   mostrarHistoria();
 }
 
-function cerrarHistoria() { $("visor").close(); }
+function cerrarHistoria() { if ($("visor").open) $("visor").close(); }
 
-$("visor").addEventListener("close", () => { clearTimeout(historia?.reloj); historia = null; });
+// ---------- Reacciones estilo Instagram ----------
+function miReaccion(ruta) {
+  if (!yo) return null;
+  return reaccionDeUsuarioEn(reacciones, yo.user_id, ruta);
+}
+
+function iniciarBarraReacciones() {
+  const crearBtn = (emoji, destino) => {
+    const b = boton(emoji, (ev) => reaccionar(emoji, ev), "emoji-btn");
+    b.dataset.emoji = emoji;
+    b.setAttribute("aria-label", "Reaccionar con " + emoji);
+    b.setAttribute("aria-pressed", "false");
+    $(destino).append(b);
+  };
+  EMOJIS_RAPIDOS.forEach((e) => crearBtn(e, "reaccionesRapidas"));
+  EMOJIS_EXTRA.forEach((e) => crearBtn(e, "emojisMas"));
+  $("btnMasEmojis").onclick = (ev) => { ev.stopPropagation(); alternarMasEmojis(); };
+}
+
+function alternarMasEmojis(abrir, silencioso) {
+  const caja = $("emojisMas");
+  const mostrar = abrir === undefined ? caja.hidden : Boolean(abrir);
+  caja.hidden = !mostrar;
+  $("btnMasEmojis").setAttribute("aria-expanded", String(mostrar));
+  if (!silencioso && historia) {
+    if (mostrar) pausarRelojHistoria();
+    else programarRelojHistoria();
+  }
+}
+
+function renderizarReacciones() {
+  if (!historia) return;
+  const actualFoto = historia.fotos[historia.i];
+  const ruta = actualFoto ? actualFoto.ruta : null;
+  const esAmigo = historia.usuario !== yo?.user_id;
+  $("reaccionarCaja").hidden = !ruta || !esAmigo;
+  if (!ruta) { $("reaccionesResumen").hidden = true; return; }
+
+  const mia = miReaccion(ruta);
+  for (const b of $("reaccionesRapidas").children) b.setAttribute("aria-pressed", String(b.dataset.emoji === mia));
+  for (const b of $("emojisMas").children) b.setAttribute("aria-pressed", String(b.dataset.emoji === mia));
+  const btnMas = $("btnMasEmojis");
+  const extraActivo = mia && !EMOJIS_RAPIDOS.includes(mia);
+  btnMas.textContent = extraActivo ? mia : "😊";
+  btnMas.classList.toggle("mio", Boolean(extraActivo));
+
+  // Una reacción activa por persona en esta foto (como Instagram)
+  const vistos = new Set();
+  const filas = [];
+  for (let i = reacciones.length - 1; i >= 0; i--) {
+    const r = reacciones[i];
+    if (r.ruta !== ruta || vistos.has(r.user_id)) continue;
+    vistos.add(r.user_id);
+    filas.push(r);
+  }
+  filas.reverse();
+
+  const porEmoji = new Map();
+  for (const f of filas) {
+    if (!porEmoji.has(f.emoji)) porEmoji.set(f.emoji, { emoji: f.emoji, total: 0, mio: false });
+    const g = porEmoji.get(f.emoji);
+    g.total++;
+    if (yo && f.user_id === yo.user_id) g.mio = true;
+  }
+  const grupos = [...porEmoji.values()].sort((a, b) => b.total - a.total || EMOJIS_RAPIDOS.indexOf(a.emoji) - EMOJIS_RAPIDOS.indexOf(b.emoji));
+  $("reaccionesLista").replaceChildren(...grupos.map((g) => {
+    const chip = crear(esAmigo ? "button" : "span", "chip-reaccion" + (g.mio ? " mio" : ""), `${g.emoji} ${g.total}`);
+    if (esAmigo) { chip.type = "button"; chip.onclick = (ev) => reaccionar(g.emoji, ev); }
+    return chip;
+  }));
+
+  // Texto de quiénes reaccionaron, como Instagram
+  const ids = [...new Set(filas.map((f) => f.user_id))];
+  ids.sort((a, b) => (a === yo?.user_id ? -1 : b === yo?.user_id ? 1 : 0));
+  const nombres = ids.map((id) => (yo && id === yo.user_id ? "Tú" : (miembros.get(id)?.nombre || "Alguien").split(" ")[0]));
+  let textoQuien = "";
+  if (nombres.length === 1) textoQuien = `${nombres[0]} reaccionó`;
+  else if (nombres.length === 2) textoQuien = `${nombres[0]} y ${nombres[1]} reaccionaron`;
+  else if (nombres.length > 2) textoQuien = `${nombres.slice(0, 2).join(", ")} y ${nombres.length - 2} más reaccionaron`;
+  $("quienReacciono").textContent = textoQuien;
+  $("reaccionesResumen").hidden = filas.length === 0;
+}
+
+function explotarEmoji(emoji) {
+  const caja = $("explosionEmoji");
+  const grande = crear("span", "explosion-item grande", emoji);
+  caja.append(grande);
+  setTimeout(() => grande.remove(), 1000);
+  for (let i = 0; i < 8; i++) {
+    const s = crear("span", "explosion-item", emoji);
+    s.style.setProperty("--dx", (Math.cos((i / 8) * Math.PI * 2) * 120).toFixed(0) + "px");
+    s.style.setProperty("--rot", ((i % 2 ? 1 : -1) * (12 + i * 4)) + "deg");
+    caja.append(s);
+    setTimeout(() => s.remove(), 1050);
+  }
+}
+
+function reaccionar(emoji, ev) {
+  if (ev) ev.stopPropagation();
+  if (!historia) return;
+  if (!yo) { pausarRelojHistoria(); avisar("Crea tu perfil para reaccionar a historias."); return abrirPerfil(); }
+  const actualFoto = historia.fotos[historia.i];
+  if (!actualFoto || !actualFoto.ruta) return;
+  const ruta = actualFoto.ruta;
+  const anterior = miReaccion(ruta);
+  const nuevo = anterior === emoji ? null : emoji;
+
+  // Actualización inmediata en pantalla (optimista)
+  reacciones = reacciones.filter((r) => !(r.user_id === yo.user_id && r.ruta === ruta));
+  if (nuevo) reacciones.push({ user_id: yo.user_id, ruta, emoji: nuevo });
+  pendientesReaccion.set(ruta, { emoji: nuevo, hasta: Date.now() + 30000 });
+  if (nuevo) guardarReaccionesLocales();
+  else marcarBorradaLocal(ruta);
+  renderizarReacciones();
+  alternarMasEmojis(false, true);
+
+  if (nuevo) explotarEmoji(nuevo);
+  const token = ++historia.token;
+  pausarRelojHistoria();
+  setTimeout(() => {
+    if (!historia || historia.token !== token || !$("visor").open) return;
+    if ($("emojisMas").hidden) programarRelojHistoria();
+  }, nuevo ? 850 : 100);
+
+  // Guardar en Supabase en orden para que gane siempre la última pulsación
+  colaReacciones = colaReacciones.then(() => sincronizarReaccionConReintentos(ruta, nuevo, 0)).catch(() => {});
+}
+
+async function sincronizarReaccionConReintentos(ruta, emoji, intento) {
+  const p = pendientesReaccion.get(ruta);
+  if (p && p.emoji !== emoji) return; // el usuario ya cambió su reacción
+  const ok = await sincronizarReaccion(ruta, emoji);
+  if (ok || !pendientesReaccion.has(ruta)) return;
+  if (intento < 3) {
+    setTimeout(() => {
+      const actualP = pendientesReaccion.get(ruta);
+      if (actualP && actualP.emoji === emoji && Date.now() < actualP.hasta) {
+        colaReacciones = colaReacciones.then(() => sincronizarReaccionConReintentos(ruta, emoji, intento + 1)).catch(() => {});
+      }
+    }, 2500 * (intento + 1));
+  }
+}
+
+async function sincronizarReaccion(ruta, emoji) {
+  if (!nube || !yo) { guardarReaccionesLocales(); return false; }
+  try {
+    if (!emoji) {
+      const del = await nube.from("reacciones").delete().eq("user_id", yo.user_id).eq("ruta", ruta);
+      if (del.error) throw del.error;
+      return true;
+    }
+    // 1) Intentar actualizar la fila existente (lo más limpio)
+    const act = await nube.from("reacciones").update({ emoji }).eq("user_id", yo.user_id).eq("ruta", ruta).select("user_id");
+    if (!act.error && Array.isArray(act.data) && act.data.length) return true;
+
+    // 2) Si no había fila, insertarla
+    const ins = await nube.from("reacciones").insert({ user_id: yo.user_id, ruta, emoji });
+    if (!ins.error) {
+      // Si la tabla permitía varios emojis por foto, limpio los míos anteriores
+      await nube.from("reacciones").delete().eq("user_id", yo.user_id).eq("ruta", ruta).neq("emoji", emoji).then(() => {}, () => {});
+      return true;
+    }
+
+    // 3) Último recurso: borrar mis filas de esa foto e insertar la nueva
+    await nube.from("reacciones").delete().eq("user_id", yo.user_id).eq("ruta", ruta);
+    const reint = await nube.from("reacciones").insert({ user_id: yo.user_id, ruta, emoji });
+    if (reint.error) throw reint.error;
+    return true;
+  } catch {
+    // Queda guardada en este dispositivo (localStorage) para no perderla
+    guardarReaccionesLocales();
+    return false;
+  }
+}
+
+let ultimoToqueEscena = 0;
+let relojToqueEscena = null;
+iniciarBarraReacciones();
+
+$("visor").addEventListener("close", () => {
+  clearTimeout(historia?.reloj);
+  clearTimeout(relojToqueEscena);
+  relojToqueEscena = null;
+  historia = null;
+  $("visor").classList.remove("pausado");
+});
+$("visor").addEventListener("cancel", (e) => {
+  if (!$("emojisMas").hidden) { e.preventDefault(); alternarMasEmojis(false); }
+});
+$("visor").addEventListener("keydown", (e) => {
+  if (e.key === "ArrowLeft" && $("emojisMas").hidden) { e.preventDefault(); moverHistoria(-1); }
+  else if (e.key === "ArrowRight" && $("emojisMas").hidden) { e.preventDefault(); moverHistoria(1); }
+});
+$("visor").addEventListener("click", (e) => { if (e.target === $("visor")) cerrarHistoria(); });
 $("visorCerrar").onclick = cerrarHistoria;
 $("escena").onclick = (e) => {
   if (!historia?.fotos.length) return;
-  moverHistoria(e.clientX < window.innerWidth / 3 ? -1 : 1);
+  alternarMasEmojis(false);
+  const ahora = Date.now();
+  if (ahora - ultimoToqueEscena < 290) {
+    clearTimeout(relojToqueEscena);
+    relojToqueEscena = null;
+    ultimoToqueEscena = 0;
+    if (historia.usuario !== yo?.user_id) reaccionar("❤️");
+    return;
+  }
+  ultimoToqueEscena = ahora;
+  const caja = $("escena").getBoundingClientRect();
+  const haciaAtras = (e.clientX - caja.left) < caja.width / 3;
+  clearTimeout(relojToqueEscena);
+  relojToqueEscena = setTimeout(() => {
+    relojToqueEscena = null;
+    moverHistoria(haciaAtras ? -1 : 1);
+  }, 275);
 };
 
 // ---------- Inicio: fiestas y recomendaciones ----------
@@ -653,11 +1145,16 @@ function pintarInicio() {
   }));
 }
 
-fetch("provincias.geojson?v=14").then((r) => r.json()).then((datos) => {
+fetch("provincias.geojson?v=16").then((r) => r.json()).then((datos) => {
   geo = datos;
   if (mapa?.getLayer("satelite")) capasProvincias(mapa.getStyle().layers.find((x) => x.type === "symbol")?.id);
   actualizarProvincias();
 }).catch(() => avisar("No se pudieron cargar las provincias."));
+
+fetch("rd-contorno.geojson?v=16").then((r) => r.json()).then((datos) => {
+  rdContorno = datos;
+  capaMascaraRD();
+}).catch(() => {});
 
 function pintar() {
   lugares.sort((a, b) => (b.fecha || "").localeCompare(a.fecha || ""));
@@ -801,7 +1298,7 @@ $("fotos").onchange = (e) => {
   $("btnGuardar").disabled = true;
   procesando = procesando.then(async () => {
     for (const archivo of archivos) {
-      if (destino.length >= 12) { alert("Máximo 12 fotos o videos por visita."); break; }
+      if (destino.length >= 12) { avisarModal("Máximo 12 fotos o videos por visita.", "Límite de fotos"); break; }
       try {
         if (archivo.type.startsWith("video/")) {
           const url = URL.createObjectURL(archivo);
@@ -811,7 +1308,7 @@ $("fotos").onchange = (e) => {
         } else {
           destino.push(await reducir(archivo));
         }
-      } catch { alert("No se pudo leer el archivo " + archivo.name); }
+      } catch { avisarModal("No se pudo leer el archivo " + archivo.name, "Archivo no compatible"); }
     }
     if (destino === fotosActuales) pintarFotos();
   }).finally(() => { $("btnGuardar").disabled = false; });
@@ -840,7 +1337,7 @@ $("formulario").onsubmit = async (e) => {
     if (nuevoRecuerdo && prov && !visito(prov, yo.user_id)) await alternar(prov);
     avisar("Recuerdo guardado ✅");
   } catch (error) {
-    alert(error.message === "máximo" ? "Máximo 12 fotos por lugar." : "No se pudo guardar. Revisa tu conexión.");
+    avisarModal(error.message === "máximo" ? "Máximo 12 fotos por lugar." : "No se pudo guardar. Revisa tu conexión.", "No se pudo guardar");
   }
   $("btnGuardar").disabled = false;
 };
@@ -849,7 +1346,13 @@ $("btnCancelar").onclick = () => $("dialogo").close();
 
 $("btnBorrar").onclick = async () => {
   if (!esMio(actual)) return;
-  if (!confirm("¿Borrar este recuerdo con sus fotos y notas?")) return;
+  const ok = await confirmarModal({
+    titulo: "Borrar recuerdo",
+    texto: "¿Borrar este recuerdo con sus fotos y notas?",
+    aceptar: "Borrar",
+    peligro: true,
+  });
+  if (!ok) return;
   try {
     const prov = provinciaDe(actual.lng, actual.lat);
     const quedan = lugares.some((l) => l.user_id === yo.user_id && l.id !== actual.id && provinciaDe(l.lng, l.lat) === prov);
@@ -860,13 +1363,32 @@ $("btnBorrar").onclick = async () => {
     }
     $("dialogo").close();
     await cargar();
-  } catch { alert("No se pudo borrar. Revisa tu conexión."); }
+  } catch { avisarModal("No se pudo borrar. Revisa tu conexión.", "No se pudo borrar"); }
 };
 
 // ---------- Botones ----------
+function volverAlMapa() {
+  avisar("");
+  cerrarFicha(true);
+  if ($("visor").open) cerrarHistoria();
+  if ($("dialogo").open) $("dialogo").close();
+  if ($("dialogoPerfil").open) $("dialogoPerfil").close();
+  if ($("modalAviso").open) $("modalAviso").close();
+  if ($("modalEnlace").open) $("modalEnlace").close();
+  if ($("modalConfirmar").open) cerrarConfirmarModal(false);
+  amigoElegido = null;
+  mostrarVista("vMapa");
+  if (mapa) {
+    mapa.resize();
+    mapa.fitBounds(ISLA, { padding: 22, duration: 900 });
+  }
+}
+
 $("btnIsla").onclick = () => {
-  if (mapa) mapa.fitBounds(ISLA, { duration: 1200 });
+  cerrarFicha(true);
+  if (mapa) mapa.fitBounds(ISLA, { padding: 22, duration: 1200 });
 };
+$("btnLogo").onclick = volverAlMapa;
 
 // ---------- Perfil ----------
 let fotoElegida = "";
@@ -914,7 +1436,7 @@ $("fotoPerfil").onchange = async (e) => {
   if (!archivo) return;
   $("btnEntrar").disabled = true;
   try { elegirFoto(await reducir(archivo, 256)); }
-  catch { alert("No se pudo leer esa foto."); }
+  catch { avisarModal("No se pudo leer esa foto.", "Foto no válida"); }
   $("btnEntrar").disabled = false;
 };
 
@@ -958,7 +1480,7 @@ async function invitar() {
     catch (error) { if (error.name === "AbortError") return; }
   }
   try { await navigator.clipboard.writeText(enlace); avisar("Enlace copiado. Envíaselo a tu amigo."); }
-  catch { prompt("Copia este enlace:", enlace); }
+  catch { mostrarEnlaceModal(enlace); }
 }
 $("btnInvitar").onclick = $("btnInvitar2").onclick = invitar;
 
@@ -973,7 +1495,12 @@ async function revisarInvitacion() {
   const codigo = new URLSearchParams(location.hash.slice(1)).get("codigo");
   if (!yo || !codigo) return;
   history.replaceState(null, "", location.pathname + location.search);
-  if (confirm("¿Aceptar esta invitación de amistad?")) await agregarAmigo(codigo);
+  const ok = await confirmarModal({
+    titulo: "Invitación de amistad",
+    texto: "¿Aceptar esta invitación de amistad?",
+    aceptar: "Aceptar",
+  });
+  if (ok) await agregarAmigo(codigo);
 }
 window.addEventListener("hashchange", revisarInvitacion);
 
@@ -983,7 +1510,14 @@ $("btnCrearPerfil").onclick = abrirPerfil;
 
 // ---------- Inicio ----------
 const refrescar = () => {
-  if (yo && !document.hidden && !document.querySelector("dialog[open]")) cargar().catch(() => {});
+  if (!yo || document.hidden) return;
+  if ($("visor").open && historia) {
+    cargarReaccionesNube().then((lista) => {
+      if (historia && $("visor").open) { reacciones = lista; renderizarReacciones(); }
+    }).catch(() => {});
+    return;
+  }
+  if (!document.querySelector("dialog[open]")) cargar().catch(() => {});
 };
 setInterval(refrescar, 60000);
 document.addEventListener("visibilitychange", refrescar);

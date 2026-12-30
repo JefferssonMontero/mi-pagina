@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="650" viewBox="0 0 1200 650">
+<title>Anndando — Explora, descubre, recuerda</title>
+<desc>Logo juvenil de Anndando con la silueta de República Dominicana y una lente de cámara como última letra.</desc>
+<defs>
+ <linearGradient id="blue" x2="1" y2="1"><stop stop-color="#1682CE"/><stop offset="1" stop-color="#0B376F"/></linearGradient>
+ <linearGradient id="red" x2="1" y2="1"><stop stop-color="#F04450"/><stop offset="1" stop-color="#B91632"/></linearGradient>
+ <radialGradient id="lens" cx="32%" cy="25%" r="75%"><stop stop-color="#B4F2FF"/><stop offset=".3" stop-color="#398FD0"/><stop offset=".62" stop-color="#6335A0"/><stop offset="1" stop-color="#071329"/></radialGradient>
+ <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feGaussianBlur in="SourceAlpha" stdDeviation="8"/><feOffset dy="7"/><feComponentTransfer><feFuncA type="linear" slope=".22"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<!-- Stylized Dominican Republic silhouette -->
+<path d="M95 245 128 220 160 225 190 195 225 204 255 183 287 194 318 175 350 190 383 181 414 200 448 194 478 214 510 205 540 225 575 222 604 242 638 236 667 255 700 250 730 270 763 265 794 286 827 281 854 303 890 298 916 322 949 325 972 347 1005 353 1025 377 1012 402 983 410 966 435 936 437 913 460 881 458 860 481 828 476 803 497 770 490 744 511 712 501 684 516 654 502 625 514 596 496 565 503 536 484 504 488 477 468 445 471 417 451 385 455 356 436 324 438 294 419 263 417 237 397 205 395 180 373 151 368 132 344 107 331 96 305 76 290Z"
+ fill="url(#blue)" stroke="#102344" stroke-width="12" stroke-linejoin="round" filter="url(#shadow)"/>
+<!-- red half and flag-like white cross -->
+<path d="M570 222 604 242 638 236 667 255 700 250 730 270 763 265 794 286 827 281 854 303 890 298 916 322 949 325 972 347 1005 353 1025 377 1012 402 983 410 966 435 936 437 913 460 881 458 860 481 828 476 803 497 770 490 744 511 712 501 684 516 654 502 625 514 596 496 565 503 536 484 504 488 477 468 445 471 417 451 385 455 356 436 324 438 294 419 263 417 237 397 205 395 180 373 151 368 132 344 107 331 96 305 76 290Z"
+ fill="url(#red)" opacity=".9"/>
+<path d="M455 202 489 215 489 477 455 471Z" fill="#fff"/>
+<path d="M98 333 1017 368 1008 397 108 361Z" fill="#fff"/>
+<!-- location pin -->
+<g transform="translate(225 150)" filter="url(#shadow)">
+ <path d="M0 0C-43 0-72 31-72 70c0 51 72 119 72 119s72-68 72-119C72 31 43 0 0 0Z" fill="#F5A11A" stroke="#102344" stroke-width="11"/>
+ <circle cy="70" r="25" fill="#102344"/>
+</g>
+<!-- dotted travel route and airplane -->
+<path d="M310 130C450 62 660 65 820 110" fill="none" stroke="#102344" stroke-width="8" stroke-linecap="round" stroke-dasharray="17 20"/>
+<path d="m820 110 55-17 45-30 13 7-29 31 48 8 9 10-62 5-28 30-11-3 12-29-44 5Z" fill="#102344"/>
+<!-- wordmark, ending before lens -->
+<text x="80" y="470" font-family="Trebuchet MS,Arial,sans-serif" font-size="145" font-style="italic" font-weight="bold" letter-spacing="-8" fill="#fff" stroke="#102344" stroke-width="24" stroke-linejoin="round" paint-order="stroke fill">Anndan</text>
+<!-- camera lens as the final o -->
+<g transform="translate(1015 410)" filter="url(#shadow)">
+ <circle r="77" fill="#102344" stroke="#102344" stroke-width="12"/>
+ <circle r="62" fill="#DDEAF5" stroke="#fff" stroke-width="5"/>
+ <circle r="54" fill="url(#lens)" stroke="#17294A" stroke-width="5"/>
+ <circle r="35" fill="none" stroke="#9DDCFF" stroke-width="4" opacity=".8"/>
+ <circle cx="-18" cy="-20" r="10" fill="#fff" opacity=".75"/>
+ <circle r="13" fill="#06142C" opacity=".85"/>
+</g>
+<path d="M88 500C260 550 455 555 650 530" fill="none" stroke="#F5A11A" stroke-width="13" stroke-linecap="round"/>
+<text x="600" y="615" text-anchor="middle" font-family="Trebuchet MS,Arial,sans-serif" font-size="34" font-weight="bold" letter-spacing="3" fill="#102344">EXPLORA · DESCUBRE · RECUERDA</text>
+</svg>
