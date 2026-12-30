@@ -1,0 +1,83 @@
+/* ---------- Portada según la imagen de referencia ---------- */
+/* El mapa forma su propia capa: los marcadores ya no flotan sobre las otras pantallas */
+#mapa { z-index: 0; isolation: isolate; }
+
+.logo-boton { display: flex; align-items: center; gap: 8px; background: none; padding: 0; text-align: left; }
+.logo-boton img { width: 44px; height: 38px; }
+.marca strong { display: block; font: 800 1.3rem/1.1 "Plus Jakarta Sans", sans-serif; color: #0b3f86; letter-spacing: -0.02em; }
+.marca small { display: block; font-size: 0.6rem; color: #4b6584; white-space: nowrap; }
+.nav-extra { display: none; }
+
+body[data-vista="vInicio"] .barra { position: absolute; top: 0; left: 0; right: 0; z-index: 30; background: transparent; border: 0; box-shadow: none; }
+body[data-vista="vInicio"] .marca :is(strong, small) { color: #fff; }
+#vInicio { padding-top: 0; }
+
+#vInicio .hero-inicio { position: relative; margin: 0 calc(50% - 50vw) 0; width: 100vw; padding: 270px 18px 26px; border-radius: 0 0 50% 50% / 0 0 34px 34px; overflow: hidden; text-align: left; color: #fff;
+  background: linear-gradient(to bottom, rgba(6, 55, 120, 0.55), transparent 90px, transparent 190px, #0a4f9a 330px, #063a78) , url(portada.jpg) top center / auto 330px no-repeat, #063a78; }
+#vInicio .hero-contenido { margin: 0; max-width: none; text-align: left; }
+.hero-marca { font: 800 3rem/1 "Plus Jakarta Sans", sans-serif; letter-spacing: -0.04em; }
+.hero-titulo { font: 800 1.55rem/1.2 "Plus Jakarta Sans", sans-serif; letter-spacing: -0.02em; margin: 4px 0 0; color: #fff; }
+.hero-titulo em { font-style: normal; color: #38c4ff; }
+#vInicio .eslogan { display: inline-block; margin: 10px 0 16px; padding-top: 8px; border-top: 3px solid #f5b63f; font: 500 0.92rem/1.4 "Plus Jakarta Sans", sans-serif; color: #fff; }
+#vInicio .buscador-inicio { max-width: 565px; margin: 0; }
+#vInicio .btn-buscar-principal { background: #0b57c2; }
+.franja { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+.franja button { display: flex; align-items: center; gap: 8px; padding: 8px; text-align: left; font-size: 0.74rem; line-height: 1.25; color: #fff; background: rgba(255, 255, 255, 0.13); border-radius: 16px; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.franja b { display: block; }
+.franja i { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; background: rgba(255, 255, 255, 0.18); }
+.franja svg, nav .nav-extra svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+#catsInicio { padding-top: 14px; }
+
+#tituloPopulares { border-left: 4px solid #0b57c2; padding-left: 12px; }
+#tituloPopulares + p { padding-left: 16px; }
+.cabecera-seccion .ver-todo { border: 1.5px solid #0b57c2; color: #0b57c2; border-radius: 999px; padding: 8px 16px; background: #fff; }
+#popularesGrid .tarjeta-lugar { position: relative; height: 180px; flex: 0 0 72%; max-width: 300px; border-radius: 16px; overflow: hidden; }
+#popularesGrid :is(.tl-foto-btn, .tl-foto-caja) { display: block; width: 100%; height: 100%; }
+#popularesGrid .tl-cuerpo { position: absolute; left: 0; right: 0; bottom: 0; padding: 34px 14px 10px; background: linear-gradient(transparent, rgba(3, 20, 40, 0.82)); pointer-events: none; text-align: left; }
+#popularesGrid :is(.tl-desc, .tl-meta, .tl-cat-badge) { display: none; }
+#popularesGrid :is(.tl-nombre, .tl-ubic, .tl-ubic span) { color: #fff; margin: 0; text-align: left; justify-content: flex-start; }
+#popularesGrid .tl-ubic svg { stroke: #fff; }
+#popularesGrid .fav-btn { background: transparent; box-shadow: none; }
+#popularesGrid .fav-btn svg { stroke: #fff; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.6)); }
+
+dialog.acerca { max-width: 360px; width: calc(100% - 32px); margin: auto; border: 0; border-radius: 24px; padding: 22px; text-align: center; }
+dialog.acerca p { margin: 10px 0; }
+
+@media (min-width: 620px) and (max-width: 999px) { .franja { grid-template-columns: repeat(4, 1fr); } #popularesGrid .tarjeta-lugar { flex-basis: 260px; } }
+
+@media (min-width: 1000px) {
+  .nav-extra { display: flex; align-items: center; gap: 6px; padding: 0 12px; text-decoration: none; font-size: 0.82rem; font-weight: 600; color: inherit; white-space: nowrap; }
+  body[data-vista="vInicio"] .barra nav { background: transparent; box-shadow: none; border: 0; }
+  body[data-vista="vInicio"] .barra nav :is(button, .nav-extra) { color: #fff; }
+  body[data-vista="vInicio"] .barra nav button[aria-current="page"] { background: #fff; color: #0b57c2; }
+  body[data-vista="vInicio"] .barra nav button:not([aria-current]) svg { display: none; }
+  #vInicio .hero-inicio { padding: 120px max(40px, calc((100vw - 1520px) / 2)) 44px;
+    background: linear-gradient(90deg, #063f86 0, #0a57a6 30%, rgba(10, 87, 166, 0.55) 40%, transparent 56%), url(portada.jpg) right center / 68% 100% no-repeat, #0a57a6; }
+  .hero-marca { font-size: 4.6rem; }
+  .hero-titulo { font-size: 2.7rem; }
+  .franja { grid-template-columns: repeat(4, 1fr); max-width: 1000px; margin: 34px auto 0; background: rgba(20, 30, 45, 0.38); border-radius: 22px; padding: 6px; }
+  .franja button { background: none; justify-content: center; font-size: 0.9rem; }
+  #popularesGrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; overflow: visible; }
+  #popularesGrid .tarjeta-lugar { max-width: none; }
+}
+#vInicio .hero-titulo { margin: 8px 0 0; max-width: none; }
+#vInicio .eslogan { max-width: none; margin-bottom: 16px; }
+@media (max-width: 999px) {
+  #vInicio .hero-inicio { padding-top: 190px; background-size: auto, auto 250px; }
+}
+@media (min-width: 1000px) {
+  nav [data-vista="vInicio"] { order: 1; } nav [data-vista="vExplorar"] { order: 2; } #navFavoritos { order: 3; }
+  nav [data-vista="vRecuerdos"] { order: 4; } nav [data-vista="vMapa"] { order: 5; } #navAcerca { order: 6; } nav [data-vista="vPerfil"] { order: 7; }
+}
+#vInicio .hero-marca { margin: 0; }
+@media (max-width: 999px) {
+  #vInicio .hero-inicio { background: linear-gradient(to bottom, rgba(6, 55, 120, 0.55), transparent 80px, transparent 150px, #0a4f9a 250px, #063a78), url(portada.jpg) top center / auto 250px no-repeat, #063a78; }
+}
+/* Al bajar en Inicio, la barra vuelve a ser blanca para no tapar el contenido */
+body[data-vista="vInicio"].bajado .barra { background: #fff; box-shadow: 0 6px 20px rgba(16, 60, 90, 0.12); }
+body[data-vista="vInicio"].bajado .marca strong { color: #0b3f86; }
+body[data-vista="vInicio"].bajado .marca small { color: #4b6584; }
+@media (min-width: 1000px) {
+  body[data-vista="vInicio"].bajado .barra nav :is(button, .nav-extra) { color: #10283a; }
+  body[data-vista="vInicio"].bajado .barra nav button[aria-current="page"] { background: #e6f4fd; color: #0b57c2; }
+}

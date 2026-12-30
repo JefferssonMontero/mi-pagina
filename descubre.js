@@ -97,24 +97,20 @@
   };
   const leerUtiles = () => new Set(leerJSON(CLAVE_UTIL, []) || []);
 
+  // Solo opiniones escritas de verdad (se guardan en este teléfono)
   function datosValoracion(l) {
     const propias = leerOpUsuario(l.id);
-    const semilla = Array.isArray(l.opinionesSemilla) ? l.opinionesSemilla : [];
-    const baseRes = Number(l.resenasBase || 100);
-    const baseProm = Number(l.ratingBase || 4.8);
-    const sumaPropias = propias.reduce((a, o) => a + (Number(o.estrellas) || 5), 0);
-    const total = baseRes + propias.length;
-    const prom = total ? (baseProm * baseRes + sumaPropias) / total : baseProm;
-    const dist = { 5: Math.round(baseRes * 0.79), 4: Math.round(baseRes * 0.16), 3: Math.round(baseRes * 0.03), 2: Math.round(baseRes * 0.01), 1: 0 };
-    dist[1] = Math.max(0, baseRes - (dist[5] + dist[4] + dist[3] + dist[2]));
-    for (const o of propias) { const e = Math.min(5, Math.max(1, Math.round(o.estrellas || 5))); dist[e]++; }
-    for (const o of semilla) { /* semilla ya reflejada en el promedio base */ }
-    const opiniones = [
-      ...propias.map((o) => ({ ...o, propia: true })),
-      ...semilla.map((o, i) => ({ ...o, id: "sem-" + i, utilesBase: 4 + ((i * 7 + l.id.length) % 19), propia: false })),
-    ];
-    return { prom, total, dist, opiniones, nPropias: propias.length };
+    const estrellas = (o) => Math.min(5, Math.max(1, Math.round(o.estrellas || 5)));
+    const total = propias.length;
+    const prom = total ? propias.reduce((a, o) => a + estrellas(o), 0) / total : 0;
+    const dist = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
+    for (const o of propias) dist[estrellas(o)]++;
+    return { prom, total, dist, opiniones: propias.map((o) => ({ ...o, propia: true })), nPropias: total };
   }
+
+  const resumenValoracion = (v) => v.total
+    ? `<span class="estrellas-amarillas">★</span> <strong>${v.prom.toFixed(1)}</strong> (${v.total} ${v.total === 1 ? "opinión tuya" : "opiniones tuyas"})`
+    : "Aún sin opiniones";
 
   const estrellasTexto = (n) => "★".repeat(Math.round(n)) + "☆".repeat(Math.max(0, 5 - Math.round(n)));
 
@@ -272,7 +268,6 @@
         <div class="tl-cuerpo">
           <div class="tl-top">
             <h3 class="tl-nombre">${esc(l.nombre)}</h3>
-            <span class="tl-rating"><i>★</i>${Number(l.ratingBase || 4.8).toFixed(1)}</span>
           </div>
           <p class="tl-ubic">${ICON_PIN}<span>${esc(prov.nombre)}</span></p>
           <p class="tl-desc">${esc(l.tagline || l.descripcion)}</p>
@@ -359,7 +354,7 @@
   function renderSeccionesInicio() {
     const pop = el("popularesGrid");
     if (pop) {
-      pop.innerHTML = DESTINOS.filter((l) => l.popular).map((l) => tarjetaHTML(l)).join("");
+      pop.innerHTML = ["bavaro", "catedral", "saona", "constanza", "jimenoa"].map(destinoPorId).filter(Boolean).map((l) => tarjetaHTML(l)).join("");
       prepararTarjetasEn(pop);
     }
     const rec = el("recomendadosGrid");
@@ -474,10 +469,9 @@
 
     const ref = posicionUsuario || PUNTO_REF;
     const distDe = (l) => distanciaKm(ref.lng, ref.lat, l.lng, l.lat);
-    if (estadoExplorar.orden === "valorados") lista.sort((a, b) => (b.ratingBase || 0) - (a.ratingBase || 0) || (b.resenasBase || 0) - (a.resenasBase || 0));
-    else if (estadoExplorar.orden === "nombre") lista.sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+    if (estadoExplorar.orden === "nombre") lista.sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
     else if (estadoExplorar.orden === "cercania") lista.sort((a, b) => distDe(a) - distDe(b));
-    else lista.sort((a, b) => Number(b.popular) - Number(a.popular) || Number(b.recomendado) - Number(a.recomendado) || (b.ratingBase || 0) - (a.ratingBase || 0));
+    else lista.sort((a, b) => Number(b.popular) - Number(a.popular) || Number(b.recomendado) - Number(a.recomendado));
 
     const conteo = el("conteoExplorar");
     if (conteo) {
@@ -627,7 +621,7 @@
           <p class="det-tagline">${esc(l.tagline || "")}</p>
           <div class="det-sub">
             <span class="con-icono">${ICON_PIN}<span>${esc(lugarCat)}</span></span>
-            <span id="detRatingTexto"><span class="estrellas-amarillas">★</span> <strong>${val.prom.toFixed(1)}</strong> (${val.total} valoraciones)</span>
+            <span id="detRatingTexto">${resumenValoracion(val)}</span>
           </div>
         </div>
 
@@ -747,7 +741,7 @@
       pintarOpiniones(l);
       const r = el("detRatingTexto");
       const nv = datosValoracion(l);
-      if (r) r.innerHTML = `<span class="estrellas-amarillas">★</span> <strong>${nv.prom.toFixed(1)}</strong> (${nv.total} valoraciones)`;
+      if (r) r.innerHTML = resumenValoracion(nv);
       avisoSeguro("Tu opinión ya está publicada");
     };
   }
@@ -1148,7 +1142,7 @@
         <div class="tm-info">
           <div class="tm-cat">${esc(c.nombre)}</div>
           <h3 class="tm-nombre">${esc(l.nombre)}</h3>
-          <div class="tm-meta">★ ${Number(l.ratingBase || 4.8).toFixed(1)} · ${esc(provNombreDe(l).nombre)}</div>
+          <div class="tm-meta">${esc(provNombreDe(l).nombre)}</div>
         </div>
       </div>
       <p class="tm-desc">${esc(l.descripcion)}</p>

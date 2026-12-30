@@ -6,18 +6,20 @@
   <meta name="theme-color" content="#ffffff">
   <meta name="description" content="Anndando · Cada lugar tiene una historia. Vive la tuya. Descubre playas, montañas, ríos, historia y aventuras en República Dominicana.">
   <title>Anndando · Cada lugar tiene una historia. Vive la tuya</title>
-  <link rel="icon" href="icono.png?v=16">
+  <link rel="icon" href="icono.png?v=17">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://upload.wikimedia.org">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-  <link rel="stylesheet" href="estilos.css?v=16">
+  <link rel="stylesheet" href="estilos.css?v=17">
+  <link rel="stylesheet" href="portada.css?v=17">
 </head>
 <body>
   <header class="barra">
     <button id="btnLogo" type="button" class="logo-boton" aria-label="Anndando: volver al mapa" title="Volver al mapa">
-      <img src="logo-barra.svg?v=16" alt="Anndando" class="logo-barra">
+      <img src="logo-camara.svg" alt="" width="46" height="40">
+      <span class="marca"><strong>Anndando</strong><small>Descubre • Explora • Recuerda</small></span>
     </button>
 
     <nav aria-label="Navegación principal">
@@ -37,6 +39,8 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8.5 5 10 2.8h4L15.5 5"/></svg>
         <span>Recuerdos</span>
       </button>
+      <a href="#" class="nav-extra" id="navFavoritos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.7-7.5-10.5A4.5 4.5 0 0 1 12 6.8a4.5 4.5 0 0 1 7.5 3.2c0 5.8-7.5 10.5-7.5 10.5z"/></svg><span>Favoritos</span></a>
+      <a href="#" class="nav-extra" id="navAcerca"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>Acerca de</span></a>
       <button type="button" data-vista="vPerfil">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-4 3.9-6.2 7.5-6.2s6.7 2.2 7.5 6.2"/></svg>
         <span>Perfil</span>
@@ -85,15 +89,10 @@
     <!-- INICIO -->
     <section id="vInicio" class="vista-app" hidden>
       <div class="hero-inicio">
-        <div class="hero-decor" aria-hidden="true"></div>
         <div class="hero-contenido">
-          <span class="hero-badge">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.2"/></svg>
-            República Dominicana · Hecho para andar
-          </span>
-          <h1 id="eslogan" class="eslogan">Cada lugar tiene una historia. Vive la tuya</h1>
-          <p class="hero-sub">Playas escondidas, montañas frescas, ríos cristalinos y mesas con sazón local. Descubre, guarda tus favoritos y comparte tus propios recuerdos.</p>
-
+          <p class="hero-marca" aria-hidden="true">Anndando</p>
+          <h1 class="hero-titulo">Descubre lugares,<br><em>vive experiencias</em> y<br>guarda recuerdos.</h1>
+          <p id="eslogan" class="eslogan">Cada lugar tiene una historia. Vive la tuya.</p>
           <div class="buscador-wrap buscador-inicio">
             <div class="buscador-caja">
               <svg class="icono-buscar" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
@@ -102,16 +101,21 @@
             </div>
             <div id="resultadosInicio" class="resultados-busqueda resultados-inicio" hidden></div>
           </div>
-
-          <div id="catsInicio" class="chips-categorias" role="group" aria-label="Categorías rápidas"></div>
+          <div class="franja">
+            <button type="button" data-franja="explorar"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.8 8.2-2.1 5.5-5.5 2.1 2.1-5.5z"/></svg></i><span><b>Descubre</b>nuevos lugares</span></button>
+            <button type="button" data-franja="favoritos"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.7-7.5-10.5A4.5 4.5 0 0 1 12 6.8a4.5 4.5 0 0 1 7.5 3.2c0 5.8-7.5 10.5-7.5 10.5z"/></svg></i><span><b>Guarda tus</b>favoritos</span></button>
+            <button type="button" data-franja="recuerdos"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="6" width="17" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8.5 6 10 3.5h4L15.5 6"/></svg></i><span><b>Crea recuerdos</b>inolvidables</span></button>
+            <button type="button" data-franja="compartir"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="2.5"/><circle cx="17" cy="6" r="2.5"/><circle cx="17" cy="18" r="2.5"/><path d="m8.3 10.9 6.5-3.6M8.3 13.1l6.5 3.6"/></svg></i><span><b>Comparte tus</b>experiencias</span></button>
+          </div>
         </div>
       </div>
+      <div id="catsInicio" class="chips-categorias" role="group" aria-label="Categorías rápidas"></div>
 
       <section class="bloque-seccion" aria-labelledby="tituloPopulares">
         <div class="cabecera-seccion">
           <div>
             <h2 id="tituloPopulares">Destinos populares</h2>
-            <p>Los favoritos de quienes ya andan por el país</p>
+            <p>Lugares que no te puedes perder</p>
           </div>
           <button type="button" class="ver-todo" data-ir-explorar="todos">Ver todos →</button>
         </div>
@@ -153,7 +157,7 @@
         </div>
 
         <div class="tarjeta compartir">
-          <img class="miCara" src="icono.png?v=16" alt="">
+          <img class="miCara" src="icono.png?v=17" alt="">
           <button type="button" class="compartir-disparador js-nuevo-recuerdo">¿Dónde estuviste? Comparte tu recuerdo…</button>
           <button type="button" class="btn-camara js-nuevo-recuerdo" aria-label="Subir fotos de un lugar visitado">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8.5 5 10 2.8h4L15.5 5"/></svg>
@@ -197,7 +201,6 @@
             <span>Ordenar:</span>
             <select id="ordenExplorar">
               <option value="destacados">Destacados</option>
-              <option value="valorados">Mejor valorados</option>
               <option value="nombre">Nombre (A–Z)</option>
               <option value="cercania">Más cercanos a mí</option>
             </select>
@@ -335,7 +338,7 @@
 
       <div id="contenidoPerfil" hidden>
         <div class="tarjeta portada">
-          <img id="miFoto" class="miCara" src="icono.png?v=16" alt="Tu foto de perfil">
+          <img id="miFoto" class="miCara" src="icono.png?v=17" alt="Tu foto de perfil">
           <h2 id="miNombre"></h2>
           <p id="contador"></p>
           <div class="botones-perfil">
@@ -481,7 +484,7 @@
   <!-- Diálogo de perfil -->
   <dialog id="dialogoPerfil">
     <form id="formPerfil" novalidate>
-      <img class="logo" src="logo-nuevo.svg?v=16" alt="Anndando" width="1200" height="650">
+      <img class="logo" src="logo-nuevo.svg?v=17" alt="Anndando" width="1200" height="650">
       <h2 tabindex="-1" autofocus>Tu perfil</h2>
       <label>Tu nombre
         <input id="usuario" required maxlength="24" placeholder="Ej. Jeff" autocomplete="nickname">
@@ -587,12 +590,13 @@
   </noscript>
 
   <script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-  <script src="provincias.js?v=16"></script>
-  <script src="historias.js?v=16"></script>
-  <script src="avatares.js?v=16"></script>
+  <script src="provincias.js?v=17"></script>
+  <script src="historias.js?v=17"></script>
+  <script src="avatares.js?v=17"></script>
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script src="catalogo-rd.js?v=16"></script>
-  <script src="app.js?v=16"></script>
-  <script src="descubre.js?v=16"></script>
+  <script src="catalogo-rd.js?v=17"></script>
+  <script src="app.js?v=17"></script>
+  <script src="descubre.js?v=17"></script>
+  <script src="portada.js?v=17"></script>
 </body>
 </html>

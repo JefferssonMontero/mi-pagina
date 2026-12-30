@@ -21,8 +21,6 @@ window.CATALOGO_RD = [
                    },
         "popular":  true,
         "recomendado":  false,
-        "ratingBase":  4.9,
-        "resenasBase":  1284,
         "fotos":  [
                       {
                           "mini":  "https://upload.wikimedia.org/wikipedia/commons/thumb/9/93/Bahia_de_las_Aguilas_beach.jpg/500px-Bahia_de_las_Aguilas_beach.jpg",
@@ -39,21 +37,7 @@ window.CATALOGO_RD = [
                           "grande":  "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/Bahia_de_las_Aguilas.jpg/1280px-Bahia_de_las_Aguilas.jpg",
                           "alt":  "Mar turquesa en Bahía de las Águilas"
                       }
-                  ],
-        "opinionesSemilla":  [
-                                 {
-                                     "nombre":  "María Fernanda",
-                                     "estrellas":  5,
-                                     "fecha":  "2026-11-18",
-                                     "texto":  "El agua es tan clara que parece una piscina gigante. Tomamos lancha desde Las Cuevas y fue facilísimo. Lleven sombrilla o sombrero porque hay poca sombra natural."
-                                 },
-                                 {
-                                     "nombre":  "Carlos D.",
-                                     "estrellas":  5,
-                                     "fecha":  "2026-10-04",
-                                     "texto":  "Ninguna foto le hace justicia. Vale totalmente el viaje hasta Pedernales; es de lo más limpio y virgen que he visto en RD."
-                                 }
-                             ]
+                  ]
     },
     {
         "id":  "bavaro",
@@ -74,8 +58,6 @@ window.CATALOGO_RD = [
                    },
         "popular":  true,
         "recomendado":  false,
-        "ratingBase":  4.8,
-        "resenasBase":  2310,
         "fotos":  [
                       {
                           "mini":  "https://upload.wikimedia.org/wikipedia/commons/thumb/9/95/2024_-_B%C3%A1varo_Beach_-_03.jpg/500px-2024_-_B%C3%A1varo_Beach_-_03.jpg",
@@ -92,21 +74,7 @@ window.CATALOGO_RD = [
                           "grande":  "https://upload.wikimedia.org/wikipedia/commons/thumb/d/df/2023_-_Playa_Bavaro_Punta_Cana_-_04.jpg/1280px-2023_-_Playa_Bavaro_Punta_Cana_-_04.jpg",
                           "alt":  "Orilla del mar Caribe en Playa Bávaro"
                       }
-                  ],
-        "opinionesSemilla":  [
-                                 {
-                                     "nombre":  "Andrea P.",
-                                     "estrellas":  5,
-                                     "fecha":  "2026-12-01",
-                                     "texto":  "Arena blanquísima y agua tibia. Fuimos en catamarán por la costa y después nos quedamos en la orilla hasta el atardecer, precioso."
-                                 },
-                                 {
-                                     "nombre":  "Roberto M.",
-                                     "estrellas":  4,
-                                     "fecha":  "2026-09-22",
-                                     "texto":  "Hermosa playa, muy concurrida en la zona de los hoteles grandes. Recomiendo alejarse un poco caminando hacia Los Corales para más calma."
-                                 }
-                             ]
+                  ]
     },
     {
         "id":  "rincon",
@@ -127,8 +95,6 @@ window.CATALOGO_RD = [
                    },
         "popular":  false,
         "recomendado":  true,
-        "ratingBase":  4.9,
-        "resenasBase":  684,
         "fotos":  [
                       {
                           "mini":  "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f2/Playa_de_Rinc%C3%B3n%2C_en_la_Bah%C3%ADa_de_Rinc%C3%B3n%2C_Dominican_Republic.jpg/500px-Playa_de_Rinc%C3%B3n%2C_en_la_Bah%C3%ADa_de_Rinc%C3%B3n%2C_Dominican_Republic.jpg",
@@ -145,21 +111,7 @@ window.CATALOGO_RD = [
                           "grande":  "https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Cabo_Cabr%C3%B3n%2C_%28Rinc%C3%B3n_Beach%29_Saman%C3%A1%2C_DR.JPG/1280px-Cabo_Cabr%C3%B3n%2C_%28Rinc%C3%B3n_Beach%29_Saman%C3%A1%2C_DR.JPG",
                           "alt":  "Cabo Cabrón junto a Playa Rincón, Samaná"
                       }
-                  ],
-        "opinionesSemilla":  [
-                                 {
-                                     "nombre":  "Lucía G.",
-                                     "estrellas":  5,
-                                     "fecha":  "2026-10-15",
-                                     "texto":  "Fui un viernes y estábamos poquísimas personas. El color del agua y el pescado con tostones en la orilla fueron lo mejor."
-                                 },
-                                 {
-                                     "nombre":  "Miguel Ángel",
-                                     "estrellas":  5,
-                                     "fecha":  "2026-08-29",
-                                     "texto":  "Una joya escondida de Samaná. El camino tiene curvas y piedras al final, pero llegar ahí vale cada kilómetro."
-                                 }
-                             ]
+                  ]
     },
     {
         "id":  "macao",
@@ -180,8 +132,6 @@ window.CATALOGO_RD = [
                    },
         "popular":  false,
         "recomendado":  true,
-        "ratingBase":  4.7,
-        "resenasBase":  542,
         "fotos":  [
                       {
                           "mini":  "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/Playa_Macao.jpg/500px-Playa_Macao.jpg",
@@ -198,21 +148,7 @@ window.CATALOGO_RD = [
                           "alt":  "Acantilados frente a Playa Macao",
                           "grande":  "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Dominican_Republic_Landscape_Cliff.jpg/1280px-Dominican_Republic_Landscape_Cliff.jpg"
                       }
-                  ],
-        "opinionesSemilla":  [
-                                 {
-                                     "nombre":  "Diego R.",
-                                     "estrellas":  5,
-                                     "fecha":  "2026-11-02",
-                                     "texto":  "Tomé mi primera clase de surf aquí y salí encantado. Menos artificial que otras playas de la zona, con ambiente de pueblo pesquero."
-                                 },
-                                 {
-                                     "nombre":  "Sofía T.",
-                                     "estrellas":  4,
-                                     "fecha":  "2026-09-10",
-                                     "texto":  "Buenas olas y lindos acantilados para fotos. El oleaje es más fuerte que en Bávaro, así que con niños pequeños hay que cuidarlos de cerca."
-                                 }
-                             ]
+                  ]
     },
     {
         "id":  "terrenas",
@@ -233,8 +169,6 @@ window.CATALOGO_RD = [
                    },
         "popular":  true,
         "recomendado":  false,
-        "ratingBase":  4.8,
-        "resenasBase":  1560,
         "fotos":  [
                       {
                           "mini":  "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Las_Terrenas_beach_1.JPG/500px-Las_Terrenas_beach_1.JPG",
@@ -251,21 +185,7 @@ window.CATALOGO_RD = [
                           "alt":  "Orilla del mar en Las Terrenas",
                           "grande":  "https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/Las_Terrenas_beach_7.JPG/1280px-Las_Terrenas_beach_7.JPG"
                       }
-                  ],
-        "opinionesSemilla":  [
-                                 {
-                                     "nombre":  "Valeria N.",
-                                     "estrellas":  5,
-                                     "fecha":  "2026-12-10",
-                                     "texto":  "Me encanta que puedas caminar por la playa a la sombra de las palmeras y luego sentarte a cenar buenísima comida en la misma calle."
-                                 },
-                                 {
-                                     "nombre":  "Juan José",
-                                     "estrellas":  4,
-                                     "fecha":  "2026-10-28",
-                                     "texto":  "Muy bonito pueblo para quedarse varios días y recorrer Samaná. Las Terrenas tiene vida propia sin sentirse gigante."
-                                 }
-                             ]
+                  ]
     },
     {
         "id":  "picoduarte",
@@ -286,8 +206,6 @@ window.CATALOGO_RD = [
                    },
         "popular":  false,
         "recomendado":  true,
-        "ratingBase":  4.9,
-        "resenasBase":  412,
         "fotos":  [
                       {
                           "mini":  "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Pico_Duarte_2010_-_Desde_La_Pelona_-_panoramio.jpg/500px-Pico_Duarte_2010_-_Desde_La_Pelona_-_panoramio.jpg",
@@ -304,21 +222,7 @@ window.CATALOGO_RD = [
                           "grande":  "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/Hispaniolanpineforest.jpg/1280px-Hispaniolanpineforest.jpg",
                           "alt":  "Bosque de pinos criollos en el parque del Pico Duarte"
                       }
-                  ],
-        "opinionesSemilla":  [
-                                 {
-                                     "nombre":  "Pedro Luis",
-                                     "estrellas":  5,
-                                     "fecha":  "2026-11-21",
-                                     "texto":  "Subimos por La Ciénaga en dos días. La noche en la cabaña fue fría pero amanecer en la cumbre con ese sol saliendo entre nubes vale todo."
-                                 },
-                                 {
-                                     "nombre":  "Nathalie V.",
-                                     "estrellas":  5,
-                                     "fecha":  "2026-10-12",
-                                     "texto":  "El paisaje del valle de Lilao es de otro mundo. Prepárense físicamente y lleven buena capa impermeable, el clima cambia rápido."
-                                 }
-                             ]
+                  ]
     },
     {
         "id":  "redonda",
@@ -339,8 +243,6 @@ window.CATALOGO_RD = [
                    },
         "popular":  true,
         "recomendado":  false,
-        "ratingBase":  4.8,
-        "resenasBase":  930,
         "fotos":  [
                       {
                           "mini":  "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Miches%2C_El_Seibo%2C_Dominican_Republic_3.jpg/500px-Miches%2C_El_Seibo%2C_Dominican_Republic_3.jpg",
@@ -357,21 +259,7 @@ window.CATALOGO_RD = [
                           "grande":  "https://upload.wikimedia.org/wikipedia/commons/thumb/1/13/Miches%2C_El_Seibo%2C_Dominican_Republic_6.jpg/1280px-Miches%2C_El_Seibo%2C_Dominican_Republic_6.jpg",
                           "alt":  "Montaña Redonda, El Seibo"
                       }
-                  ],
-        "opinionesSemilla":  [
-                                 {
-                                     "nombre":  "Camila R.",
-                                     "estrellas":  5,
-                                     "fecha":  "2026-11-30",
-                                     "texto":  "Llegamos a las 8 de la mañana y no había niebla, se veía hasta el mar. Los columpios y las palmeras parecen una postal."
-                                 },
-                                 {
-                                     "nombre":  "Fernando A.",
-                                     "estrellas":  5,
-                                     "fecha":  "2026-09-14",
-                                     "texto":  "La subida en 4x4 es toda una aventura. Arriba hace fresco y el viento pega rico; llévense una casaca ligera."
-                                 }
-                             ]
+                  ]
     },
     {
         "id":  "constanza",
@@ -392,8 +280,6 @@ window.CATALOGO_RD = [
                    },
         "popular":  false,
         "recomendado":  true,
-        "ratingBase":  4.7,
-        "resenasBase":  768,
         "fotos":  [
                       {
                           "mini":  "https://upload.wikimedia.org/wikipedia/commons/thumb/6/61/Valle_de_Constanza.jpg/500px-Valle_de_Constanza.jpg",
@@ -410,21 +296,7 @@ window.CATALOGO_RD = [
                           "grande":  "https://upload.wikimedia.org/wikipedia/commons/thumb/1/10/Paisaje_de_las_monta%C3%B1as_2_-_panoramio.jpg/1280px-Paisaje_de_las_monta%C3%B1as_2_-_panoramio.jpg",
                           "alt":  "Paisaje montañoso en Constanza, La Vega"
                       }
-                  ],
-        "opinionesSemilla":  [
-                                 {
-                                     "nombre":  "Gabriela M.",
-                                     "estrellas":  5,
-                                     "fecha":  "2026-12-05",
-                                     "texto":  "Amanecer en Constanza con la neblina bajando por las montañas es de otro planeta. Compramos fresas fresquísimas en la carretera."
-                                 },
-                                 {
-                                     "nombre":  "Ramón E.",
-                                     "estrellas":  4,
-                                     "fecha":  "2026-11-03",
-                                     "texto":  "Clima delicioso y gente muy amable. Ideal para desconectarse del calor de la ciudad y comer rico."
-                                 }
-                             ]
+                  ]
     },
     {
         "id":  "chavon",
@@ -445,8 +317,6 @@ window.CATALOGO_RD = [
                    },
         "popular":  false,
         "recomendado":  true,
-        "ratingBase":  4.7,
-        "resenasBase":  520,
         "fotos":  [
                       {
                           "mini":  "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Altos_de_Chav%C3%B3n%2C_la_Romana%2C_Dominican_Republic--_Picturesque_Chavon_River_With_Mountains.jpg/500px-Altos_de_Chav%C3%B3n%2C_la_Romana%2C_Dominican_Republic--_Picturesque_Chavon_River_With_Mountains.jpg",
@@ -463,21 +333,7 @@ window.CATALOGO_RD = [
                           "grande":  "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/Alto_de_Chavon_-_Dominican_Republic.jpg/1280px-Alto_de_Chavon_-_Dominican_Republic.jpg",
                           "alt":  "Río Chavón en La Romana"
                       }
-                  ],
-        "opinionesSemilla":  [
-                                 {
-                                     "nombre":  "Esteban L.",
-                                     "estrellas":  5,
-                                     "fecha":  "2026-10-20",
-                                     "texto":  "Hicimos el tour en bote por el río antes de subir a Altos de Chavón y la vista del cañón verde fue lo más bonito del viaje a La Romana."
-                                 },
-                                 {
-                                     "nombre":  "Isabel C.",
-                                     "estrellas":  4,
-                                     "fecha":  "2026-08-18",
-                                     "texto":  "Paseo muy tranquilo y fresco, lleno de palmeras reflejadas en el agua. Ideal para hacer buenas fotos."
-                                 }
-                             ]
+                  ]
     },
     {
         "id":  "jimenoa",
@@ -498,8 +354,6 @@ window.CATALOGO_RD = [
                    },
         "popular":  false,
         "recomendado":  true,
-        "ratingBase":  4.8,
-        "resenasBase":  890,
         "fotos":  [
                       {
                           "mini":  "https://upload.wikimedia.org/wikipedia/commons/thumb/1/18/Salto_Jimenoa_300.jpg/500px-Salto_Jimenoa_300.jpg",
@@ -516,21 +370,7 @@ window.CATALOGO_RD = [
                           "grande":  "https://upload.wikimedia.org/wikipedia/commons/thumb/0/00/Jarabacoa_-_R%C3%ADo_Jimenoa_0042.JPG/1280px-Jarabacoa_-_R%C3%ADo_Jimenoa_0042.JPG",
                           "alt":  "Aguas del río Jimenoa"
                       }
-                  ],
-        "opinionesSemilla":  [
-                                 {
-                                     "nombre":  "Laura B.",
-                                     "estrellas":  5,
-                                     "fecha":  "2026-11-08",
-                                     "texto":  "Los escalones bajan y luego hay que subirlos de vuelta, pero cuando aparece el salto entre la neblina se te olvida el cansancio."
-                                 },
-                                 {
-                                     "nombre":  "Miguel D.",
-                                     "estrellas":  5,
-                                     "fecha":  "2026-07-25",
-                                     "texto":  "Fácil de llegar desde Jarabacoa y los guías de la entrada muy atentos. El ruido del agua se escucha desde lejos."
-                                 }
-                             ]
+                  ]
     },
     {
         "id":  "limon",
@@ -551,8 +391,6 @@ window.CATALOGO_RD = [
                    },
         "popular":  false,
         "recomendado":  false,
-        "ratingBase":  4.8,
-        "resenasBase":  1110,
         "fotos":  [
                       {
                           "mini":  "https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Salto_de_Limon_waterfall_in_Samana%2C_Dominican_Republic.jpg/500px-Salto_de_Limon_waterfall_in_Samana%2C_Dominican_Republic.jpg",
@@ -569,21 +407,7 @@ window.CATALOGO_RD = [
                           "grande":  "https://upload.wikimedia.org/wikipedia/commons/thumb/9/95/Wasserfall_El_Limon.jpg/1280px-Wasserfall_El_Limon.jpg",
                           "alt":  "Salto de agua de El Limón rodeado de vegetación"
                       }
-                  ],
-        "opinionesSemilla":  [
-                                 {
-                                     "nombre":  "Paola S.",
-                                     "estrellas":  5,
-                                     "fecha":  "2026-09-27",
-                                     "texto":  "Hicimos el trayecto a caballo y luego nos bañamos en la poza al pie de la cascada. Fría, cristalina y preciosa."
-                                 },
-                                 {
-                                     "nombre":  "Andrés K.",
-                                     "estrellas":  5,
-                                     "fecha":  "2026-10-30",
-                                     "texto":  "El sendero es barroso cuando llueve, pero nuestro guía nos llevó por la mejor ruta y nos contó del cacao de la zona."
-                                 }
-                             ]
+                  ]
     },
     {
         "id":  "adrian",
@@ -604,8 +428,6 @@ window.CATALOGO_RD = [
                    },
         "popular":  true,
         "recomendado":  false,
-        "ratingBase":  4.6,
-        "resenasBase":  1980,
         "fotos":  [
                       {
                           "mini":  "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Food_Mofongo_Camarones.JPG/500px-Food_Mofongo_Camarones.JPG",
@@ -622,21 +444,7 @@ window.CATALOGO_RD = [
                           "grande":  "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Shrimp_mofongo_from_Rompeolas_restaurant_in_Aguadilla%2C_Puerto_Rico.jpg/1280px-Shrimp_mofongo_from_Rompeolas_restaurant_in_Aguadilla%2C_Puerto_Rico.jpg",
                           "alt":  "Mofongo de camarones servido"
                       }
-                  ],
-        "opinionesSemilla":  [
-                                 {
-                                     "nombre":  "Rafael T.",
-                                     "estrellas":  5,
-                                     "fecha":  "2026-12-12",
-                                     "texto":  "Mofongo súper sabroso y bien servido. La vista al Malecón al atardecer acompaña muy bien la comida."
-                                 },
-                                 {
-                                     "nombre":  "Carmen L.",
-                                     "estrellas":  4,
-                                     "fecha":  "2026-10-09",
-                                     "texto":  "Fuimos con familia de visita del extranjero y quedaron encantados con los plátanos maduros y la yuca frita."
-                                 }
-                             ]
+                  ]
     },
     {
         "id":  "jalao",
@@ -657,8 +465,6 @@ window.CATALOGO_RD = [
                    },
         "popular":  false,
         "recomendado":  true,
-        "ratingBase":  4.6,
-        "resenasBase":  1640,
         "fotos":  [
                       {
                           "mini":  "https://upload.wikimedia.org/wikipedia/commons/thumb/2/25/Sancocho_Dominicano.jpg/500px-Sancocho_Dominicano.jpg",
@@ -675,21 +481,7 @@ window.CATALOGO_RD = [
                           "grande":  "https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Locrio_de_Pollo_%28Dominicano%29.jpg/1280px-Locrio_de_Pollo_%28Dominicano%29.jpg",
                           "alt":  "Locrio de pollo dominicano"
                       }
-                  ],
-        "opinionesSemilla":  [
-                                 {
-                                     "nombre":  "Daniela H.",
-                                     "estrellas":  5,
-                                     "fecha":  "2026-11-25",
-                                     "texto":  "Ambiente buenísimo para almorzar en familia y probar varios platos dominicanos. El moro de guandules estaba en su punto."
-                                 },
-                                 {
-                                     "nombre":  "Héctor J.",
-                                     "estrellas":  4,
-                                     "fecha":  "2026-09-19",
-                                     "texto":  "Porciones generosas y buen sazón criollo. Está céntrico, perfecto para hacer una pausa caminando la Zona Colonial."
-                                 }
-                             ]
+                  ]
     },
     {
         "id":  "patepalo",
@@ -710,8 +502,6 @@ window.CATALOGO_RD = [
                    },
         "popular":  false,
         "recomendado":  true,
-        "ratingBase":  4.5,
-        "resenasBase":  612,
         "fotos":  [
                       {
                           "mini":  "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b7/Camarones_al_Ajillo_Pitillal.jpg/500px-Camarones_al_Ajillo_Pitillal.jpg",
@@ -728,21 +518,7 @@ window.CATALOGO_RD = [
                           "grande":  "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Camarones_al_Ajillo_5.jpg/1280px-Camarones_al_Ajillo_5.jpg",
                           "alt":  "Camarones salteados al ajillo"
                       }
-                  ],
-        "opinionesSemilla":  [
-                                 {
-                                     "nombre":  "Marisol P.",
-                                     "estrellas":  5,
-                                     "fecha":  "2026-10-31",
-                                     "texto":  "Los camarones al ajillo con tostones estaban deliciosos, bien sazonados y en buena porción."
-                                 },
-                                 {
-                                     "nombre":  "Tomás R.",
-                                     "estrellas":  4,
-                                     "fecha":  "2026-08-12",
-                                     "texto":  "Buena opción de mariscos dentro de la Zona Colonial, precios razonables y servicio rápido."
-                                 }
-                             ]
+                  ]
     },
     {
         "id":  "haitises",
@@ -763,8 +539,6 @@ window.CATALOGO_RD = [
                    },
         "popular":  true,
         "recomendado":  false,
-        "ratingBase":  4.9,
-        "resenasBase":  1430,
         "fotos":  [
                       {
                           "mini":  "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/Los_Haitises_Park.jpeg/500px-Los_Haitises_Park.jpeg",
@@ -781,21 +555,7 @@ window.CATALOGO_RD = [
                           "grande":  "https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/Los_Haitises_-_r%C3%ADo.JPG/1280px-Los_Haitises_-_r%C3%ADo.JPG",
                           "alt":  "Caños y ríos del parque Los Haitises"
                       }
-                  ],
-        "opinionesSemilla":  [
-                                 {
-                                     "nombre":  "Fabiola D.",
-                                     "estrellas":  5,
-                                     "fecha":  "2026-11-17",
-                                     "texto":  "Las cuevas con pictografías y los mogotes emergiendo del agua son mágicos. Vimos pelícanos por todos lados en el bosque seco."
-                                 },
-                                 {
-                                     "nombre":  "Jorge Enrique",
-                                     "estrellas":  5,
-                                     "fecha":  "2026-10-06",
-                                     "texto":  "Salimos desde Sabana de la Mar y fue súper organizado. Llévense repelente, en los manglares hay bastante mosquito."
-                                 }
-                             ]
+                  ]
     },
     {
         "id":  "cotubanama",
@@ -816,8 +576,6 @@ window.CATALOGO_RD = [
                    },
         "popular":  true,
         "recomendado":  false,
-        "ratingBase":  4.9,
-        "resenasBase":  1870,
         "fotos":  [
                       {
                           "mini":  "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/Catalina_Island%2C_La_Romana%2C_Dominican_Republic._Coast_line_view.jpg/500px-Catalina_Island%2C_La_Romana%2C_Dominican_Republic._Coast_line_view.jpg",
@@ -834,21 +592,7 @@ window.CATALOGO_RD = [
                           "grande":  "https://upload.wikimedia.org/wikipedia/commons/thumb/3/39/Nationalpark_Del_Este.jpg/1280px-Nationalpark_Del_Este.jpg",
                           "alt":  "Paisaje protegido del Parque Nacional Cotubanamá"
                       }
-                  ],
-        "opinionesSemilla":  [
-                                 {
-                                     "nombre":  "Nicolás V.",
-                                     "estrellas":  5,
-                                     "fecha":  "2026-12-02",
-                                     "texto":  "Pasamos por la piscina natural y por la playa de la isla. El agua cristalina con arena blanca es irreal, mejor que en las fotos."
-                                 },
-                                 {
-                                     "nombre":  "Ana Belén",
-                                     "estrellas":  5,
-                                     "fecha":  "2026-11-11",
-                                     "texto":  "Isla Catalina para esnórquel es espectacular, vimos muchísimos peces de colores cerca de la orilla."
-                                 }
-                             ]
+                  ]
     },
     {
         "id":  "botanico",
@@ -869,8 +613,6 @@ window.CATALOGO_RD = [
                    },
         "popular":  false,
         "recomendado":  true,
-        "ratingBase":  4.7,
-        "resenasBase":  980,
         "fotos":  [
                       {
                           "mini":  "https://upload.wikimedia.org/wikipedia/commons/thumb/8/88/Botanischer_Garten_Santo_Domingo.jpg/500px-Botanischer_Garten_Santo_Domingo.jpg",
@@ -887,21 +629,7 @@ window.CATALOGO_RD = [
                           "grande":  "https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/Jard%C3%ADn_Bot%C3%A1nico_Nacional_%2833318691991%29.jpg/960px-Jard%C3%ADn_Bot%C3%A1nico_Nacional_%2833318691991%29.jpg",
                           "alt":  "Jardín japonés y vegetación del Jardín Botánico Nacional"
                       }
-                  ],
-        "opinionesSemilla":  [
-                                 {
-                                     "nombre":  "Patricia O.",
-                                     "estrellas":  5,
-                                     "fecha":  "2026-11-27",
-                                     "texto":  "El jardín japonés y las colecciones de palmas son hermosos. Es increíble tener un lugar tan verde y tranquilo dentro de Santo Domingo."
-                                 },
-                                 {
-                                     "nombre":  "Luis Miguel",
-                                     "estrellas":  4,
-                                     "fecha":  "2026-10-19",
-                                     "texto":  "Muy bien para caminar en familia. Recomiendo llevar calzado cómodo porque se recorren varios kilómetros fácilmente."
-                                 }
-                             ]
+                  ]
     },
     {
         "id":  "catedral",
@@ -922,8 +650,6 @@ window.CATALOGO_RD = [
                    },
         "popular":  true,
         "recomendado":  false,
-        "ratingBase":  4.8,
-        "resenasBase":  2450,
         "fotos":  [
                       {
                           "mini":  "https://upload.wikimedia.org/wikipedia/commons/thumb/2/25/Dominikanische_Republik_Santo_Domingo_Basilica_Catedral_Menor_de_Santa_Maria_02.jpg/500px-Dominikanische_Republik_Santo_Domingo_Basilica_Catedral_Menor_de_Santa_Maria_02.jpg",
@@ -940,21 +666,7 @@ window.CATALOGO_RD = [
                           "grande":  "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/Interior_Catedral_Primada_CCSD_11_2017_7108.jpg/1280px-Interior_Catedral_Primada_CCSD_11_2017_7108.jpg",
                           "alt":  "Interior de la Catedral Primada de América"
                       }
-                  ],
-        "opinionesSemilla":  [
-                                 {
-                                     "nombre":  "Beatriz A.",
-                                     "estrellas":  5,
-                                     "fecha":  "2026-12-08",
-                                     "texto":  "La fachada en piedra coralina y las bóvedas internas son impresionantes. Sentarse en el Parque Colón después a mirarla es un planazo."
-                                 },
-                                 {
-                                     "nombre":  "Sergio M.",
-                                     "estrellas":  5,
-                                     "fecha":  "2026-10-22",
-                                     "texto":  "Una joya histórica imprescindible. Si te gusta la historia americana no puedes dejar de entrar."
-                                 }
-                             ]
+                  ]
     },
     {
         "id":  "ozama",
@@ -975,8 +687,6 @@ window.CATALOGO_RD = [
                    },
         "popular":  false,
         "recomendado":  true,
-        "ratingBase":  4.7,
-        "resenasBase":  1310,
         "fotos":  [
                       {
                           "mini":  "https://upload.wikimedia.org/wikipedia/commons/thumb/3/39/Fortaleza_Ozama_RD_11_2017_6495.jpg/500px-Fortaleza_Ozama_RD_11_2017_6495.jpg",
@@ -993,21 +703,7 @@ window.CATALOGO_RD = [
                           "grande":  "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f2/Fortaleza_Ozama.jpg/1280px-Fortaleza_Ozama.jpg",
                           "alt":  "Torre del Homenaje de la Fortaleza Ozama"
                       }
-                  ],
-        "opinionesSemilla":  [
-                                 {
-                                     "nombre":  "Federico C.",
-                                     "estrellas":  5,
-                                     "fecha":  "2026-11-05",
-                                     "texto":  "La Torre del Homenaje tiene vistas espectaculares del río Ozama y del puente Francisco del Rosario Sánchez."
-                                 },
-                                 {
-                                     "nombre":  "Luisa P.",
-                                     "estrellas":  4,
-                                     "fecha":  "2026-09-02",
-                                     "texto":  "Muy bien conservada y justo al inicio de la Zona Colonial. Ideal para iniciar el recorrido histórico a pie."
-                                 }
-                             ]
+                  ]
     },
     {
         "id":  "sanfelipe",
@@ -1028,8 +724,6 @@ window.CATALOGO_RD = [
                    },
         "popular":  false,
         "recomendado":  true,
-        "ratingBase":  4.7,
-        "resenasBase":  980,
         "fotos":  [
                       {
                           "mini":  "https://upload.wikimedia.org/wikipedia/commons/thumb/2/24/FortalezaPOP.jpg/500px-FortalezaPOP.jpg",
@@ -1046,21 +740,7 @@ window.CATALOGO_RD = [
                           "grande":  "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c6/Fortaleza_de_San_Felipe_DR_3.jpg/1280px-Fortaleza_de_San_Felipe_DR_3.jpg",
                           "alt":  "Fortaleza San Felipe frente a la bahía de Puerto Plata"
                       }
-                  ],
-        "opinionesSemilla":  [
-                                 {
-                                     "nombre":  "Denisse G.",
-                                     "estrellas":  5,
-                                     "fecha":  "2026-11-13",
-                                     "texto":  "Las vistas del mar pegando contra las rocas y de la bahía de Puerto Plata son espectaculares. Los túneles son muy interesantes."
-                                 },
-                                 {
-                                     "nombre":  "Iván P.",
-                                     "estrellas":  4,
-                                     "fecha":  "2026-08-30",
-                                     "texto":  "Muy fácil de recorrer en una hora y media. Me encantó el contraste del fuerte antiguo con el azul del Atlántico."
-                                 }
-                             ]
+                  ]
     },
     {
         "id":  "altos",
@@ -1081,8 +761,6 @@ window.CATALOGO_RD = [
                    },
         "popular":  true,
         "recomendado":  false,
-        "ratingBase":  4.8,
-        "resenasBase":  1560,
         "fotos":  [
                       {
                           "mini":  "https://upload.wikimedia.org/wikipedia/commons/thumb/1/10/Altos_de_Chav%C3%B3n.jpg/500px-Altos_de_Chav%C3%B3n.jpg",
@@ -1099,21 +777,7 @@ window.CATALOGO_RD = [
                           "alt":  "Anfiteatro al aire libre en Altos de Chavón",
                           "grande":  "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Altos_de_Chavon_Amphitheater.JPG/1280px-Altos_de_Chavon_Amphitheater.JPG"
                       }
-                  ],
-        "opinionesSemilla":  [
-                                 {
-                                     "nombre":  "Antonella F.",
-                                     "estrellas":  5,
-                                     "fecha":  "2026-12-04",
-                                     "texto":  "Parece sacado de la Toscana pero sobre un río tropical. Las vistas del mirador del Chavón al caer la tarde son de cine."
-                                 },
-                                 {
-                                     "nombre":  "Marcelo B.",
-                                     "estrellas":  5,
-                                     "fecha":  "2026-11-02",
-                                     "texto":  "La arquitectura en piedra y las galerías de arte valen mucho la pena. Cenamos allí y quedamos fascinados."
-                                 }
-                             ]
+                  ]
     },
     {
         "id":  "monumento",
@@ -1134,8 +798,6 @@ window.CATALOGO_RD = [
                    },
         "popular":  false,
         "recomendado":  true,
-        "ratingBase":  4.7,
-        "resenasBase":  890,
         "fotos":  [
                       {
                           "mini":  "https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/Monumento_drone.jpg/500px-Monumento_drone.jpg",
@@ -1152,21 +814,7 @@ window.CATALOGO_RD = [
                           "alt":  "Fachada del Monumento de Santiago",
                           "grande":  "https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Monumento_a_los_heroes_-_panoramio.jpg/1280px-Monumento_a_los_heroes_-_panoramio.jpg"
                       }
-                  ],
-        "opinionesSemilla":  [
-                                 {
-                                     "nombre":  "Yoselin R.",
-                                     "estrellas":  5,
-                                     "fecha":  "2026-11-29",
-                                     "texto":  "Soy santiaguera y nunca me cansa subir. Los relieves del mármol y la vista de toda la ciudad al anochecer son hermosos."
-                                 },
-                                 {
-                                     "nombre":  "Christian P.",
-                                     "estrellas":  4,
-                                     "fecha":  "2026-10-11",
-                                     "texto":  "Muy imponente de cerca. Fuimos al atardecer y el clima fresco de la colina hizo muy agradable la visita."
-                                 }
-                             ]
+                  ]
     },
     {
         "id":  "damajagua",
@@ -1187,8 +835,6 @@ window.CATALOGO_RD = [
                    },
         "popular":  true,
         "recomendado":  false,
-        "ratingBase":  4.9,
-        "resenasBase":  2240,
         "fotos":  [
                       {
                           "mini":  "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/Damajagua_Waterfall.jpg/500px-Damajagua_Waterfall.jpg",
@@ -1205,21 +851,7 @@ window.CATALOGO_RD = [
                           "grande":  "https://upload.wikimedia.org/wikipedia/commons/thumb/9/93/Damajagua_Tours.jpg/1280px-Damajagua_Tours.jpg",
                           "alt":  "Excursión de aventura en Damajagua"
                       }
-                  ],
-        "opinionesSemilla":  [
-                                 {
-                                     "nombre":  "Kevin M.",
-                                     "estrellas":  5,
-                                     "fecha":  "2026-12-06",
-                                     "texto":  "Hicimos los 12 charcos y fue la actividad más divertida de nuestras vacaciones. Los guías te ayudan en cada salto y generan mucha confianza."
-                                 },
-                                 {
-                                     "nombre":  "Samantha D.",
-                                     "estrellas":  5,
-                                     "fecha":  "2026-10-27",
-                                     "texto":  "El agua está heladita pero deliciosa, y los toboganes naturales son increíbles. Nada de miedo si sigues las indicaciones del guía."
-                                 }
-                             ]
+                  ]
     },
     {
         "id":  "saona",
@@ -1240,8 +872,6 @@ window.CATALOGO_RD = [
                    },
         "popular":  true,
         "recomendado":  true,
-        "ratingBase":  4.9,
-        "resenasBase":  3120,
         "fotos":  [
                       {
                           "mini":  "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f0/Saona_Island_December_2020.jpg/500px-Saona_Island_December_2020.jpg",
@@ -1258,21 +888,7 @@ window.CATALOGO_RD = [
                           "grande":  "https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/Saona-playa.JPG/1280px-Saona-playa.JPG",
                           "alt":  "Costa de la isla Saona"
                       }
-                  ],
-        "opinionesSemilla":  [
-                                 {
-                                     "nombre":  "Daniela y José",
-                                     "estrellas":  5,
-                                     "fecha":  "2026-12-14",
-                                     "texto":  "La parada en la piscina natural fue mágica, el agua cristalina y pocos olas. El catamarán de regreso con música fue super divertido."
-                                 },
-                                 {
-                                     "nombre":  "Armando S.",
-                                     "estrellas":  5,
-                                     "fecha":  "2026-11-20",
-                                     "texto":  "Playas larguísimas de arena fina y sombra de palmeras. Fuimos temprano en lancha rápida y pudimos disfrutarla antes de la marea de botes."
-                                 }
-                             ]
+                  ]
     },
     {
         "id":  "enriquillo",
@@ -1293,8 +909,6 @@ window.CATALOGO_RD = [
                    },
         "popular":  false,
         "recomendado":  true,
-        "ratingBase":  4.8,
-        "resenasBase":  870,
         "fotos":  [
                       {
                           "mini":  "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/Lago_Enriquillo.jpg/500px-Lago_Enriquillo.jpg",
@@ -1311,20 +925,6 @@ window.CATALOGO_RD = [
                           "grande":  "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Lake_Enriquillo_Dominican_Republic_2.jpg/960px-Lake_Enriquillo_Dominican_Republic_2.jpg",
                           "alt":  "Paisaje del lago Enriquillo"
                       }
-                  ],
-        "opinionesSemilla":  [
-                                 {
-                                     "nombre":  "Rodolfo N.",
-                                     "estrellas":  5,
-                                     "fecha":  "2026-10-25",
-                                     "texto":  "Vimos varios cocodrilos en la orilla y cientos de aves rosadas. Es un paisaje seco y dramático que parece de otro país."
-                                 },
-                                 {
-                                     "nombre":  "Liliana C.",
-                                     "estrellas":  4,
-                                     "fecha":  "2026-09-15",
-                                     "texto":  "Hace mucho calor a mediodía, así que fuimos temprano y fue perfecto. El paseo a Isla Cabritos es corto e increíble."
-                                 }
-                             ]
+                  ]
     }
 ];

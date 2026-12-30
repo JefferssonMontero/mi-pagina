@@ -104,8 +104,8 @@ function crearMapa() {
     dragRotate: false,
     pitchWithRotate: false,
     touchPitch: false,
-    minZoom: 6.8,
-    maxBounds: [[-72.6, 16.9], [-67.65, 20.55]],
+    minZoom: 5.5,
+    maxBounds: [[-76, 11], [-64, 27]],
   });
   mapa.touchZoomRotate.disableRotation();
 
@@ -115,12 +115,15 @@ function crearMapa() {
       tiles: ["https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg"],
       tileSize: 256,
       maxzoom: 14,
+      bounds: [-72.02, 17.46, -68.32, 19.94], // solo pide imágenes de la zona dominicana
       attribution: '<a href="https://s2maps.eu">Sentinel-2 cloudless</a> de EOX (datos Copernicus 2016)',
     });
     const primerTexto = mapa.getStyle().layers.find((c) => c.type === "symbol");
     mapa.addLayer({ id: "satelite", type: "raster", source: "satelite" }, primerTexto && primerTexto.id);
     capasProvincias(primerTexto && primerTexto.id);
     capaMascaraRD();
+    // la máscara siempre queda encima del satélite, llegue cuando llegue
+    for (const id of ["mascara-mundo-fill", "mascara-rd-borde"]) if (mapa.getLayer(id)) mapa.moveLayer(id);
     crearIconos();
     ajustarMinZoom();
     mapa.fitBounds(ISLA, { padding: 22, duration: 0 });
@@ -1145,13 +1148,13 @@ function pintarInicio() {
   }));
 }
 
-fetch("provincias.geojson?v=16").then((r) => r.json()).then((datos) => {
+fetch("provincias.geojson?v=17").then((r) => r.json()).then((datos) => {
   geo = datos;
   if (mapa?.getLayer("satelite")) capasProvincias(mapa.getStyle().layers.find((x) => x.type === "symbol")?.id);
   actualizarProvincias();
 }).catch(() => avisar("No se pudieron cargar las provincias."));
 
-fetch("rd-contorno.geojson?v=16").then((r) => r.json()).then((datos) => {
+fetch("rd-contorno.geojson?v=17").then((r) => r.json()).then((datos) => {
   rdContorno = datos;
   capaMascaraRD();
 }).catch(() => {});
