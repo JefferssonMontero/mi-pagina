@@ -67,7 +67,7 @@ dialog.acerca p { margin: 10px 0; }
 }
 @media (min-width: 1000px) {
   nav [data-vista="vInicio"] { order: 1; } nav [data-vista="vExplorar"] { order: 2; } #navFavoritos { order: 3; }
-  nav [data-vista="vRecuerdos"] { order: 4; } nav [data-vista="vMapa"] { order: 5; } #navAcerca { order: 6; } nav [data-vista="vPerfil"] { order: 7; }
+  nav [data-vista="vHoteles"] { order: 3; } nav [data-vista="vRecuerdos"] { order: 4; } nav [data-vista="vMapa"] { order: 5; } #navAcerca { order: 6; } nav [data-vista="vPerfil"] { order: 7; }
 }
 #vInicio .hero-marca { margin: 0; }
 @media (max-width: 999px) {

@@ -1059,61 +1059,9 @@
   }
 
   function sincronizarControlesMapa() {
-    const cont = el("mapaCats");
-    if (cont) {
-      if (cont.childElementCount !== CATS.length + 4) {
-        cont.innerHTML = "";
-        const mkChip = (id, nombre, iconoEmoji) => {
-          const b = document.createElement("button");
-          b.type = "button";
-          b.className = "chip-mapa";
-          b.dataset.catMapa = id;
-          b.innerHTML = `<span class="em">${iconoEmoji || ""}</span><span>${esc(nombre)}</span>`;
-          b.onclick = () => elegirFiltroMapa(id);
-          cont.append(b);
-        };
-        mkChip("todas", "Todas", "🧭");
-        mkChip("quitar", "Quitar", "✖️");
-        mkChip("paradas", "Paradas", "🚌");
-        for (const c of CATS) {
-          mkChip(c.id, c.nombre, c.icono);
-          if (c.id === "restaurantes") mkChip("hoteles", "Hoteles", "🏨");
-        }
-      }
-      for (const b of cont.querySelectorAll("[data-cat-mapa]")) {
-        const on = b.dataset.catMapa === estadoMapa.cat;
-        b.setAttribute("aria-pressed", String(on));
-        b.classList.toggle("activo", on);
-      }
-    }
     const bg = el("btnGuardadosMapa");
     if (bg) bg.setAttribute("aria-pressed", String(estadoMapa.guardados));
   }
-
-  function elegirFiltroMapa(id) {
-    cerrarTarjetaMapa();
-    estadoMapa.cat = id === "quitar" ? "" : id;
-    if (id === "quitar") {
-      estadoMapa.guardados = false;
-      estadoMapa.texto = "";
-      const i = el("mapaBuscar");
-      if (i) i.value = "";
-      if (el("btnLimpiarMapaBuscar")) el("btnLimpiarMapaBuscar").hidden = true;
-      if (el("mapaResultados")) el("mapaResultados").hidden = true;
-    }
-    sincronizarControlesMapa();
-    aplicarFiltrosMapa();
-    if (window.LugaresOSM) window.LugaresOSM.mostrar(estadoMapa.cat);
-    if (id === "quitar") { try { mapa.fitBounds(ISLA_RD, { padding: 22, duration: 700 }); } catch {} }
-    else encuadrarResultadosMapa();
-  }
-  // Muestra las paradas y acerca el mapa a una provincia (lo usa «Cómo llegar»)
-  window.verParadasEnMapa = (provincia) => {
-    mostrarVista("vMapa");
-    elegirFiltroMapa("paradas");
-    const p = PROVINCIAS.find((x) => x.c === Number(provincia));
-    if (p) setTimeout(() => { try { mapa.easeTo({ center: [p.lng, p.lat], zoom: 10.5, duration: 800 }); } catch {} }, 300);
-  };
 
   function listaFiltradaMapa() {
     let lista = DESTINOS;
@@ -1275,6 +1223,9 @@
       cerrarDrop();
       aplicarFiltrosMapa();
     };
+    const bPlayas = el("btnPlayas");
+    if (bPlayas) bPlayas.onclick = () => { cerrarTarjetaMapa(); avisoSeguro("Cargando las playas del país…"); window.LugaresOSM.todas("playas"); };
+    el("btnIsla")?.addEventListener("click", () => window.LugaresOSM?.limpiar());
     const bGuard = el("btnGuardadosMapa");
     if (bGuard) bGuard.onclick = () => {
       estadoMapa.guardados = !estadoMapa.guardados;

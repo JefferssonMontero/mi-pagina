@@ -731,6 +731,7 @@ function abrirFicha(c) {
   const accion = boton(si ? "✓ Visitada · Añadir recuerdo" : "Marcar como visitada", () => marcarVisitada(c, accion), "accion");
   partes.push(accion);
   if (si) partes.push(boton("Desmarcar (la marqué por error)", () => desmarcar(c), "accion secundaria"));
+  if (window.LugaresOSM) partes.push(window.LugaresOSM.renglones(c));
   mostrarFicha(colorDe(c), partes);
   $("ficha").dataset.c = c;
 }

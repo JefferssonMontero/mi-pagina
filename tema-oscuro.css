@@ -102,6 +102,7 @@ html[data-tema="oscuro"] .modal-botones > button:not(.principal):not(.peligro-so
 @media (min-width: 960px) {
 html[data-tema="oscuro"] nav button[aria-current="page"] { background: rgba(23,30,43,1); }
 }
+html[data-tema="oscuro"] .renglones details { background: #172033; }
 html[data-tema="oscuro"] .marca strong { color: rgba(163,195,239,1); }
 html[data-tema="oscuro"] .marca small { color: rgba(166,184,205,1); }
 html[data-tema="oscuro"] .cabecera-seccion .ver-todo { color: rgba(138,178,234,1); background: rgba(23,30,43,1); }

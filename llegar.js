@@ -102,7 +102,7 @@
     }
     const verP = el("button", `🚌 Ver paradas de ${o.nombre} en el mapa`, "boton-llegar");
     verP.type = "button";
-    verP.onclick = () => window.verParadasEnMapa(o.c);
+    verP.onclick = () => window.LugaresOSM.paradas(o.nombre);
     partes.push(verP);
     caja.replaceChildren(...partes);
   }
@@ -120,7 +120,7 @@
     const b = e.target.closest("[data-llegar]");
     if (b) { e.preventDefault(); abrir(b.dataset.llegar); }
   });
-  fetch("transporte.json?v=19").then((r) => r.json()).then((d) => {
+  fetch("transporte.json?v=20").then((r) => r.json()).then((d) => {
     datos = d;
     $("llTerminales").replaceChildren(...Object.values(d.terminales).map((t) => {
       const f = el("details", "", "ruta");

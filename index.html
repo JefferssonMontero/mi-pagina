@@ -6,15 +6,15 @@
   <meta name="theme-color" content="#ffffff">
   <meta name="description" content="Anndando · Cada lugar tiene una historia. Vive la tuya. Descubre playas, montañas, ríos, historia y aventuras en República Dominicana.">
   <title>Anndando · Cada lugar tiene una historia. Vive la tuya</title>
-  <link rel="icon" href="icono.png?v=19">
+  <link rel="icon" href="icono.png?v=20">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://upload.wikimedia.org">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-  <link rel="stylesheet" href="estilos.css?v=19">
-  <link rel="stylesheet" href="portada.css?v=19">
-  <link rel="stylesheet" href="tema-oscuro.css?v=19">
+  <link rel="stylesheet" href="estilos.css?v=20">
+  <link rel="stylesheet" href="portada.css?v=20">
+  <link rel="stylesheet" href="tema-oscuro.css?v=20">
 </head>
 <body>
   <header class="barra">
@@ -37,6 +37,10 @@
       <button type="button" data-vista="vMapa">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/><path d="M9 4v14M15 6v14"/></svg>
         <span>Mapa</span>
+      </button>
+      <button type="button" data-vista="vHoteles">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 19V6M3.5 15h17v4M20.5 15v-2.5a3 3 0 0 0-3-3H11V15"/><circle cx="7.2" cy="11.5" r="1.8"/></svg>
+        <span>Hoteles</span>
       </button>
       <button type="button" data-vista="vRecuerdos">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8.5 5 10 2.8h4L15.5 5"/></svg>
@@ -79,8 +83,9 @@
           <button type="button" id="btnLimpiarMapaBuscar" class="limpiar-busqueda" aria-label="Limpiar búsqueda" hidden>×</button>
           <div id="mapaResultados" class="resultados-busqueda" hidden></div>
         </div>
-        <div id="mapaCats" class="chips-mapa" role="group" aria-label="Filtrar marcadores por categoría"></div>
+        <p class="mapa-pista">Toca una provincia para ver sus playas, hoteles, restaurantes y más.</p>
         <div class="mapa-herramientas">
+          <button id="btnPlayas" type="button" class="pill-mapa">🏖️ Todas las playas</button>
           <button id="btnIsla" type="button" class="pill-mapa">Ver la isla</button>
           <button id="btnCercaMapa" type="button" class="pill-mapa">Cerca de mí</button>
           <button id="btnGuardadosMapa" type="button" class="pill-mapa" aria-pressed="false">Guardados</button>
@@ -89,6 +94,16 @@
     </div>
 
     <div id="tarjetaMapa" class="tarjeta-mapa solo-mapa" hidden aria-live="polite"></div>
+
+    <!-- HOTELES -->
+    <section id="vHoteles" class="vista-app" hidden>
+      <div class="llegar">
+        <h2>Hoteles</h2>
+        <form class="ll-form" onsubmit="return false"><label>Provincia<select id="htProvincia"></select></label></form>
+        <div id="htLista" class="renglones"></div>
+        <p class="nota">Datos de OpenStreetMap. Confirma precios y disponibilidad con cada hotel.</p>
+      </div>
+    </section>
 
     <!-- CÓMO LLEGAR -->
     <section id="vLlegar" class="vista-app" hidden>
@@ -178,7 +193,7 @@
         </div>
 
         <div class="tarjeta compartir">
-          <img class="miCara" src="icono.png?v=19" alt="">
+          <img class="miCara" src="icono.png?v=20" alt="">
           <button type="button" class="compartir-disparador js-nuevo-recuerdo">¿Dónde estuviste? Comparte tu recuerdo…</button>
           <button type="button" class="btn-camara js-nuevo-recuerdo" aria-label="Subir fotos de un lugar visitado">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8.5 5 10 2.8h4L15.5 5"/></svg>
@@ -359,7 +374,7 @@
 
       <div id="contenidoPerfil" hidden>
         <div class="tarjeta portada">
-          <img id="miFoto" class="miCara" src="icono.png?v=19" alt="Tu foto de perfil">
+          <img id="miFoto" class="miCara" src="icono.png?v=20" alt="Tu foto de perfil">
           <h2 id="miNombre"></h2>
           <p id="contador"></p>
           <div class="botones-perfil">
@@ -505,7 +520,7 @@
   <!-- Diálogo de perfil -->
   <dialog id="dialogoPerfil">
     <form id="formPerfil" novalidate>
-      <img class="logo" src="logo-nuevo.svg?v=19" alt="Anndando" width="1200" height="650">
+      <img class="logo" src="logo-nuevo.svg?v=20" alt="Anndando" width="1200" height="650">
       <h2 tabindex="-1" autofocus>Tu perfil</h2>
       <label>Tu nombre
         <input id="usuario" required maxlength="24" placeholder="Ej. Jeff" autocomplete="nickname">
@@ -611,16 +626,16 @@
   </noscript>
 
   <script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-  <script src="provincias.js?v=19"></script>
-  <script src="historias.js?v=19"></script>
-  <script src="avatares.js?v=19"></script>
+  <script src="provincias.js?v=20"></script>
+  <script src="historias.js?v=20"></script>
+  <script src="avatares.js?v=20"></script>
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script src="catalogo-rd.js?v=19"></script>
-  <script src="lugares-osm.js?v=19"></script>
-  <script src="app.js?v=19"></script>
-  <script src="descubre.js?v=19"></script>
-  <script src="portada.js?v=19"></script>
-  <script src="llegar.js?v=19"></script>
-  <script src="tema.js?v=19"></script>
+  <script src="catalogo-rd.js?v=20"></script>
+  <script src="lugares-osm.js?v=20"></script>
+  <script src="app.js?v=20"></script>
+  <script src="descubre.js?v=20"></script>
+  <script src="portada.js?v=20"></script>
+  <script src="llegar.js?v=20"></script>
+  <script src="tema.js?v=20"></script>
 </body>
 </html>
