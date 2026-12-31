@@ -108,6 +108,7 @@ function crearMapa() {
     maxBounds: [[-76, 11], [-64, 27]],
   });
   mapa.touchZoomRotate.disableRotation();
+  mapa.doubleClickZoom.disable();
 
   mapa.on("load", () => {
     mapa.addSource("satelite", {

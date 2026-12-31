@@ -6,14 +6,15 @@
   <meta name="theme-color" content="#ffffff">
   <meta name="description" content="Anndando · Cada lugar tiene una historia. Vive la tuya. Descubre playas, montañas, ríos, historia y aventuras en República Dominicana.">
   <title>Anndando · Cada lugar tiene una historia. Vive la tuya</title>
-  <link rel="icon" href="icono.png?v=18">
+  <link rel="icon" href="icono.png?v=19">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://upload.wikimedia.org">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-  <link rel="stylesheet" href="estilos.css?v=18">
-  <link rel="stylesheet" href="portada.css?v=18">
+  <link rel="stylesheet" href="estilos.css?v=19">
+  <link rel="stylesheet" href="portada.css?v=19">
+  <link rel="stylesheet" href="tema-oscuro.css?v=19">
 </head>
 <body>
   <header class="barra">
@@ -21,6 +22,8 @@
       <img src="logo-camara.svg" alt="" width="46" height="40">
       <span class="marca"><strong>Anndando</strong><small>Descubre • Explora • Recuerda</small></span>
     </button>
+
+    <button type="button" id="btnTema">🌙</button>
 
     <nav aria-label="Navegación principal">
       <button type="button" data-vista="vInicio">
@@ -175,7 +178,7 @@
         </div>
 
         <div class="tarjeta compartir">
-          <img class="miCara" src="icono.png?v=18" alt="">
+          <img class="miCara" src="icono.png?v=19" alt="">
           <button type="button" class="compartir-disparador js-nuevo-recuerdo">¿Dónde estuviste? Comparte tu recuerdo…</button>
           <button type="button" class="btn-camara js-nuevo-recuerdo" aria-label="Subir fotos de un lugar visitado">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8.5 5 10 2.8h4L15.5 5"/></svg>
@@ -356,7 +359,7 @@
 
       <div id="contenidoPerfil" hidden>
         <div class="tarjeta portada">
-          <img id="miFoto" class="miCara" src="icono.png?v=18" alt="Tu foto de perfil">
+          <img id="miFoto" class="miCara" src="icono.png?v=19" alt="Tu foto de perfil">
           <h2 id="miNombre"></h2>
           <p id="contador"></p>
           <div class="botones-perfil">
@@ -502,7 +505,7 @@
   <!-- Diálogo de perfil -->
   <dialog id="dialogoPerfil">
     <form id="formPerfil" novalidate>
-      <img class="logo" src="logo-nuevo.svg?v=18" alt="Anndando" width="1200" height="650">
+      <img class="logo" src="logo-nuevo.svg?v=19" alt="Anndando" width="1200" height="650">
       <h2 tabindex="-1" autofocus>Tu perfil</h2>
       <label>Tu nombre
         <input id="usuario" required maxlength="24" placeholder="Ej. Jeff" autocomplete="nickname">
@@ -608,14 +611,16 @@
   </noscript>
 
   <script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-  <script src="provincias.js?v=18"></script>
-  <script src="historias.js?v=18"></script>
-  <script src="avatares.js?v=18"></script>
+  <script src="provincias.js?v=19"></script>
+  <script src="historias.js?v=19"></script>
+  <script src="avatares.js?v=19"></script>
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script src="catalogo-rd.js?v=18"></script>
-  <script src="app.js?v=18"></script>
-  <script src="descubre.js?v=18"></script>
-  <script src="portada.js?v=18"></script>
-  <script src="llegar.js?v=18"></script>
+  <script src="catalogo-rd.js?v=19"></script>
+  <script src="lugares-osm.js?v=19"></script>
+  <script src="app.js?v=19"></script>
+  <script src="descubre.js?v=19"></script>
+  <script src="portada.js?v=19"></script>
+  <script src="llegar.js?v=19"></script>
+  <script src="tema.js?v=19"></script>
 </body>
 </html>

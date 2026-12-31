@@ -908,6 +908,12 @@
 
   function configurarLightbox() {
     if (el("lbCerrar")) el("lbCerrar").onclick = cerrarLightbox;
+    const escena = document.querySelector(".lb-escena");
+    if (escena) escena.onclick = (e) => {
+      if (e.target.closest("button")) return;
+      const r = escena.getBoundingClientRect();
+      moverLightbox(e.clientX - r.left < r.width / 3 ? -1 : 1);
+    };
     if (el("lbPrev")) el("lbPrev").onclick = () => moverLightbox(-1);
     if (el("lbNext")) el("lbNext").onclick = () => moverLightbox(1);
     const lb = el("lightboxPropio");
@@ -993,6 +999,7 @@
         attributionControl: true,
       });
       mapaDet.touchZoomRotate.disableRotation();
+      mapaDet.doubleClickZoom.disable();
       mapaDet.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
       mapaDet.on("load", () => {
         asegurarMascara(mapaDet, "det", "#d8eefb");
@@ -1005,7 +1012,7 @@
   }
 
   // ---------- EXPLORAR EN EL MAPA ----------
-  const estadoMapa = { cat: "todas", guardados: false, texto: "", seleccion: null };
+  const estadoMapa = { cat: "", guardados: false, texto: "", seleccion: null };
   const marcadoresCatalogo = [];
   let eventosMapaEnlazados = false;
 
@@ -1054,7 +1061,7 @@
   function sincronizarControlesMapa() {
     const cont = el("mapaCats");
     if (cont) {
-      if (cont.childElementCount !== CATS.length + 1) {
+      if (cont.childElementCount !== CATS.length + 4) {
         cont.innerHTML = "";
         const mkChip = (id, nombre, iconoEmoji) => {
           const b = document.createElement("button");
@@ -1062,16 +1069,16 @@
           b.className = "chip-mapa";
           b.dataset.catMapa = id;
           b.innerHTML = `<span class="em">${iconoEmoji || ""}</span><span>${esc(nombre)}</span>`;
-          b.onclick = () => {
-            estadoMapa.cat = id;
-            sincronizarControlesMapa();
-            aplicarFiltrosMapa();
-            encuadrarResultadosMapa();
-          };
+          b.onclick = () => elegirFiltroMapa(id);
           cont.append(b);
         };
         mkChip("todas", "Todas", "🧭");
-        for (const c of CATS) mkChip(c.id, c.nombre, c.icono);
+        mkChip("quitar", "Quitar", "✖️");
+        mkChip("paradas", "Paradas", "🚌");
+        for (const c of CATS) {
+          mkChip(c.id, c.nombre, c.icono);
+          if (c.id === "restaurantes") mkChip("hoteles", "Hoteles", "🏨");
+        }
       }
       for (const b of cont.querySelectorAll("[data-cat-mapa]")) {
         const on = b.dataset.catMapa === estadoMapa.cat;
@@ -1083,17 +1090,44 @@
     if (bg) bg.setAttribute("aria-pressed", String(estadoMapa.guardados));
   }
 
+  function elegirFiltroMapa(id) {
+    cerrarTarjetaMapa();
+    estadoMapa.cat = id === "quitar" ? "" : id;
+    if (id === "quitar") {
+      estadoMapa.guardados = false;
+      estadoMapa.texto = "";
+      const i = el("mapaBuscar");
+      if (i) i.value = "";
+      if (el("btnLimpiarMapaBuscar")) el("btnLimpiarMapaBuscar").hidden = true;
+      if (el("mapaResultados")) el("mapaResultados").hidden = true;
+    }
+    sincronizarControlesMapa();
+    aplicarFiltrosMapa();
+    if (window.LugaresOSM) window.LugaresOSM.mostrar(estadoMapa.cat);
+    if (id === "quitar") { try { mapa.fitBounds(ISLA_RD, { padding: 22, duration: 700 }); } catch {} }
+    else encuadrarResultadosMapa();
+  }
+  // Muestra las paradas y acerca el mapa a una provincia (lo usa «Cómo llegar»)
+  window.verParadasEnMapa = (provincia) => {
+    mostrarVista("vMapa");
+    elegirFiltroMapa("paradas");
+    const p = PROVINCIAS.find((x) => x.c === Number(provincia));
+    if (p) setTimeout(() => { try { mapa.easeTo({ center: [p.lng, p.lat], zoom: 10.5, duration: 800 }); } catch {} }, 300);
+  };
+
   function listaFiltradaMapa() {
     let lista = DESTINOS;
-    if (estadoMapa.cat !== "todas") lista = lista.filter((l) => l.cat === estadoMapa.cat);
+    const libre = estadoMapa.texto.trim() || estadoMapa.guardados;
+    if (!estadoMapa.cat) lista = libre ? lista : [];
+    else if (estadoMapa.cat !== "todas") lista = lista.filter((l) => l.cat === estadoMapa.cat);
     if (estadoMapa.guardados) { const f = favSet(); lista = lista.filter((l) => f.has(l.id)); }
-    return buscarDestinos(estadoMapa.texto, lista);
+    return lista.length ? buscarDestinos(estadoMapa.texto, lista) : [];
   }
 
   function aplicarFiltrosMapa() {
     const visibles = new Set(listaFiltradaMapa().map((l) => l.id));
-    for (const m of marcadoresCatalogo) m.el.hidden = !visibles.has(m.l.id);
-    if (estadoMapa.seleccion && !visibles.has(estadoMapa.seleccion.id)) cerrarTarjetaMapa();
+    const elegido = estadoMapa.seleccion && estadoMapa.seleccion.id;
+    for (const m of marcadoresCatalogo) m.el.hidden = !visibles.has(m.l.id) && m.l.id !== elegido;
     return [...visibles];
   }
 
@@ -1122,17 +1156,22 @@
   }
 
   function cerrarTarjetaMapa() {
+    const habia = estadoMapa.seleccion;
     estadoMapa.seleccion = null;
     const t = el("tarjetaMapa");
     if (t) { t.hidden = true; t.replaceChildren(); }
     for (const m of marcadoresCatalogo) m.el.classList.remove("activo");
+    if (habia) aplicarFiltrosMapa();
   }
 
   function seleccionarLugarEnMapa(l, volar = false) {
     if (!l) return;
     estadoMapa.seleccion = l;
     try { cerrarFicha(true); } catch {}
-    for (const m of marcadoresCatalogo) m.el.classList.toggle("activo", m.l.id === l.id);
+    for (const m of marcadoresCatalogo) {
+      m.el.classList.toggle("activo", m.l.id === l.id);
+      if (m.l.id === l.id) m.el.hidden = false;
+    }
     const c = catInfo(l.cat);
     const t = el("tarjetaMapa");
     if (!t) return;
@@ -1176,10 +1215,12 @@
         const q = input.value;
         if (limpiar) limpiar.hidden = !q;
         if (!q.trim()) { cerrarDrop(); return; }
-        const res = buscarDestinos(q);
+        const porNombre = (l) => (l.nombre.toLowerCase().includes(q.trim().toLowerCase()) ? 0 : 1);
+        const res = buscarDestinos(q).sort((x, y) => porNombre(x) - porNombre(y));
         drop.hidden = false;
         drop.replaceChildren();
-        if (!res.length) {
+        const osm = window.LugaresOSM ? window.LugaresOSM.buscar(q).slice(0, 6) : [];
+        if (!res.length && !osm.length) {
           const p = document.createElement("div");
           p.className = "res-vacio";
           p.textContent = "No hay destinos que coincidan. Prueba otra búsqueda o cambia de categoría.";
@@ -1198,6 +1239,14 @@
             aplicarFiltrosMapa();
             seleccionarLugarEnMapa(l, true);
           };
+          drop.append(b);
+        }
+        for (const o of osm) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "res-busqueda";
+          b.innerHTML = `<span class="res-thumb">${o.icono}</span><span><strong>${esc(o.nombre)}</strong><small>${esc(o.tipo)} · ${esc(o.provincia)}</small></span>`;
+          b.onclick = () => { cerrarDrop(); window.LugaresOSM.ir(o); };
           drop.append(b);
         }
       };
@@ -1547,6 +1596,7 @@
         attributionControl: true,
       });
       mapaRec.touchZoomRotate.disableRotation();
+      mapaRec.doubleClickZoom.disable();
       mapaRec.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
       mapaRec.on("load", () => {
         asegurarMascara(mapaRec, "rec", "#d8eefb");

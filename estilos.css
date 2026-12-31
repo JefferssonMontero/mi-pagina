@@ -1573,3 +1573,26 @@ label.elegir { flex-direction: row !important; justify-content: space-between; a
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+/* ---------- Sin zoom al escribir ni al tocar dos veces ---------- */
+html, body, button, a, input, select, textarea { touch-action: manipulation; }
+input, select, textarea { font-size: 16px !important; }
+
+/* La galería avanza tocando la foto, sin flechas */
+.lb-flecha { display: none !important; }
+
+#btnTema { width: 40px; height: 40px; border-radius: 50%; font-size: 19px; flex-shrink: 0; background: rgba(148, 163, 184, .2); margin-left: auto; }
+.osm-ir { text-decoration: none; text-align: center; display: inline-flex; align-items: center; justify-content: center; }
+#listaExpresos { background: var(--blanco); color: var(--tinta); border-radius: 16px; padding: 8px 14px; font-size: 13px; box-shadow: var(--sombra-suave); pointer-events: auto; }
+#listaExpresos summary { font-weight: 700; cursor: pointer; }
+#listaExpresos div { max-height: 34vh; overflow: auto; }
+#listaExpresos a { display: block; padding: 8px 0; color: inherit; text-decoration: none; border-top: 1px solid var(--borde-2); }
+#listaExpresos small { display: block; color: var(--suave); }
+html[data-tema="oscuro"] #listaExpresos { background: #172033; }
+@media (max-width: 480px) {
+  .barra { gap: 6px; }
+  .barra .marca small { display: none; }
+  .barra .logo-boton { min-width: 0; }
+  #btnTema { width: 34px; height: 34px; font-size: 16px; }
+}
+@media (max-width: 340px) { .barra .marca { display: none; } }

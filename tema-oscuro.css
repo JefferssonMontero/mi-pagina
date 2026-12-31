@@ -1,0 +1,122 @@
+/* Modo noche (colores derivados de estilos.css y portada.css) */
+html[data-tema="oscuro"] { color-scheme: dark; --fondo: #0b1220; --cielo-pastel: #123049; --cielo-niebla: #0f2437; --verde-pastel: #12351f; --verde-niebla: #10271a; --borde: #24344d; --borde-2: #2b3a52; --tinta: #f1f5f9; --tinta-2: #e2e8f0; --texto: #cbd5e1; --suave: #94a3b8; --cielo-osc: #7dd3fc; --cielo-fuerte: #bae6fd; --verde-osc: #4ade80; }
+html[data-tema="oscuro"] .barra { background: #172033; }
+html[data-tema="oscuro"] nav { background: rgba(23,30,43,1); border: 1px solid rgba(46,58,76,0.9); }
+html[data-tema="oscuro"] nav button { color: rgba(165,175,190,1); }
+html[data-tema="oscuro"] #btnContador { border: 1px solid rgba(46,58,76,1); color: rgba(175,238,199,1); }
+html[data-tema="oscuro"] .btn-secundario-verde:hover { background: rgba(36,76,50,1); }
+html[data-tema="oscuro"] .peligro { background: rgba(26,34,49,1); color: rgba(231,117,142,1); }
+html[data-tema="oscuro"] .btn-volver-pill { background: rgba(23,30,43,1); }
+html[data-tema="oscuro"] #mapa { background: rgba(30,50,62,1); }
+html[data-tema="oscuro"] .mapa-panel { background: rgba(23,30,43,0.97); border: 1px solid rgba(46,58,76,0.95); }
+html[data-tema="oscuro"] .mapa-buscador input { border: 1.5px solid rgba(46,58,76,1); }
+html[data-tema="oscuro"] .mapa-buscador input:focus { background: rgba(23,30,43,1); }
+html[data-tema="oscuro"] .mapa-buscador input::placeholder { color: rgba(165,175,190,1); }
+html[data-tema="oscuro"] .limpiar-busqueda { background: rgba(32,44,61,1); color: rgba(181,191,205,1); }
+html[data-tema="oscuro"] .chip-mapa { background: rgba(23,30,43,1); border: 1px solid rgba(46,58,76,1); }
+html[data-tema="oscuro"] .pill-mapa { border: 1px solid rgba(46,58,76,1); }
+html[data-tema="oscuro"] .resultados-busqueda { background: rgba(23,30,43,1); }
+html[data-tema="oscuro"] .res-thumb { background: linear-gradient(135deg, rgba(35,60,74,1), rgba(36,76,50,1)); }
+html[data-tema="oscuro"] .tarjeta-mapa { background: rgba(23,30,43,1); }
+html[data-tema="oscuro"] .tm-cerrar { background: rgba(23,30,43,0.95); color: rgba(190,201,216,1); }
+html[data-tema="oscuro"] .tm-fav { background: rgba(26,34,49,1); }
+html[data-tema="oscuro"] .marcador-cat { background: rgba(23,30,43,1); border: 2px solid rgba(46,58,76,1); }
+html[data-tema="oscuro"] .marcador-cat .mc-img { background: linear-gradient(135deg, rgba(35,60,74,1), rgba(36,76,50,1)); }
+html[data-tema="oscuro"] .marcador-cat.activo { border-color: rgba(46,58,76,1); }
+html[data-tema="oscuro"] .marcador-det-pin { border: 3px solid rgba(46,58,76,1); }
+html[data-tema="oscuro"] .simbolo { background: rgba(23,30,43,1); }
+html[data-tema="oscuro"] .simbolo.hecha { background: rgba(29,60,40,1); }
+html[data-tema="oscuro"] .marcador img { background: rgba(23,30,43,1); }
+html[data-tema="oscuro"] .maplibregl-ctrl-attrib { background: rgba(23,30,43,0.8) !important; }
+html[data-tema="oscuro"] .buscador-caja { background: rgba(23,30,43,1); border: 1.5px solid rgba(46,58,76,1); }
+html[data-tema="oscuro"] .buscador-caja input::placeholder { color: rgba(165,175,190,1); }
+html[data-tema="oscuro"] .chip-cat { background: rgba(23,30,43,0.96); border: 1.5px solid rgba(46,58,76,0.9); }
+html[data-tema="oscuro"] .tarjeta-lugar { background: rgba(23,30,43,1); border: 1px solid rgba(46,58,76,0.95); }
+html[data-tema="oscuro"] .foto-caja { background: linear-gradient(135deg, rgba(35,60,74,1) 0%, rgba(28,46,58,1) 45%, rgba(36,76,50,1) 100%); }
+html[data-tema="oscuro"] .foto-fallo { background: linear-gradient(135deg, rgba(35,60,74,1) 0%, rgba(28,46,58,1) 45%, rgba(36,76,50,1) 100%); }
+html[data-tema="oscuro"] .tl-cat-badge { background: rgba(23,30,43,0.95); }
+html[data-tema="oscuro"] .fav-btn { background: rgba(23,30,43,0.96); color: rgba(181,191,205,1); }
+html[data-tema="oscuro"] .tl-desc { color: rgba(181,191,205,1); }
+html[data-tema="oscuro"] .buscar-explorar, html[data-tema="oscuro"] .buscador-explorar { background: rgba(23,30,43,1); }
+html[data-tema="oscuro"] .orden-caja { background: rgba(23,30,43,1); }
+html[data-tema="oscuro"] .chip-guardados { background: rgba(23,30,43,1); }
+html[data-tema="oscuro"] .chip-guardados[aria-pressed="true"] { background: rgba(26,34,49,1); border-color: rgba(46,58,76,1); color: rgba(231,117,142,1); }
+html[data-tema="oscuro"] .vacio-caja { background: rgba(23,30,43,1); border: 1.5px dashed rgba(46,58,76,1); }
+html[data-tema="oscuro"] .cta-mapa-banner .principal { background: rgba(23,30,43,1); }
+html[data-tema="oscuro"] .banner-provincias { border: 1.5px solid rgba(46,58,76,1); }
+html[data-tema="oscuro"] .banner-prov-texto h3 { color: rgba(185,238,206,1); }
+html[data-tema="oscuro"] .banner-prov-texto p { color: rgba(175,238,199,1); }
+html[data-tema="oscuro"] .tarjeta { background: rgba(23,30,43,1); border: 1px solid rgba(46,58,76,0.95); }
+html[data-tema="oscuro"] .compartir-disparador { border: 1px solid rgba(46,58,76,1); }
+html[data-tema="oscuro"] .burbuja .aro { background: rgba(32,44,61,1); }
+html[data-tema="oscuro"] .burbuja .aro > img, html[data-tema="oscuro"] .burbuja .aro > video { border: 3px solid rgba(46,58,76,1); }
+html[data-tema="oscuro"] .burbuja .insignia-cara { border: 2px solid rgba(46,58,76,1); }
+html[data-tema="oscuro"] .lista-de-amigos { border-top: 1px solid rgba(46,58,76,1); }
+html[data-tema="oscuro"] #codigoAmigo { border: 1.5px solid rgba(46,58,76,1); }
+html[data-tema="oscuro"] .amigo .opciones { border-top: 1px solid rgba(46,58,76,1); }
+html[data-tema="oscuro"] .avatar-grande-ilustrado { background: linear-gradient(135deg, rgba(35,60,74,1), rgba(36,76,50,1)); }
+html[data-tema="oscuro"] #btnPerfil { border: 1px solid rgba(46,58,76,1); }
+html[data-tema="oscuro"] .acceso-perfil { background: rgba(23,30,43,1); }
+html[data-tema="oscuro"] .ai-azul { background: rgba(56,27,29,1); }
+html[data-tema="oscuro"] .progreso-caja { background: rgba(23,30,43,1); }
+html[data-tema="oscuro"] #listaProv li { background: rgba(23,30,43,1); }
+html[data-tema="oscuro"] .check { border: 2px solid rgba(46,58,76,1); background: rgba(23,30,43,1); }
+html[data-tema="oscuro"] .stat-verde { color: rgba(175,238,199,1); }
+html[data-tema="oscuro"] .stat-cielo { background: rgba(23,30,43,1); border: 1px solid rgba(46,58,76,1); }
+html[data-tema="oscuro"] .stat-menta { border: 1px solid rgba(46,58,76,1); }
+html[data-tema="oscuro"] .pill-pequeno { border: 1px solid rgba(46,58,76,1); }
+html[data-tema="oscuro"] #mapaRecuerdos.mapa-interno, html[data-tema="oscuro"] #mapaDetalle.mapa-interno { background: rgba(28,47,59,1); border: 1px solid rgba(46,58,76,1); }
+html[data-tema="oscuro"] .marcador-rec { border: 3px solid rgba(46,58,76,1); }
+html[data-tema="oscuro"] .segmentado-rec button.activo { background: rgba(23,30,43,1); }
+html[data-tema="oscuro"] .rec-card { background: rgba(23,30,43,1); }
+html[data-tema="oscuro"] .rec-media { background: linear-gradient(135deg, rgba(35,60,74,1), rgba(29,60,40,1)); }
+html[data-tema="oscuro"] .btn-redondo-accion { background: rgba(23,30,43,1); }
+html[data-tema="oscuro"] .btn-redondo-accion.guardado { color: rgba(231,117,142,1); border-color: rgba(46,58,76,1); background: rgba(26,34,49,1); }
+html[data-tema="oscuro"] .det-ver-fotos { background: rgba(23,30,43,0.95); }
+html[data-tema="oscuro"] .btn-accion-det { background: rgba(23,30,43,1); border: 1.5px solid rgba(46,58,76,1); }
+html[data-tema="oscuro"] .btn-accion-det.guardado { color: rgba(231,117,142,1); border-color: rgba(46,58,76,1); background: rgba(26,34,49,1); }
+html[data-tema="oscuro"] .det-bloque { background: rgba(23,30,43,1); }
+html[data-tema="oscuro"] .op-resumen { border-bottom: 1px solid rgba(46,58,76,1); }
+html[data-tema="oscuro"] .op-barra-pista { background: rgba(32,44,61,1); }
+html[data-tema="oscuro"] .op-form { background: rgba(25,32,46,1); }
+html[data-tema="oscuro"] .op-campos input, html[data-tema="oscuro"] .op-campos textarea { border: 1.5px solid rgba(46,58,76,1); background: rgba(23,30,43,1); }
+html[data-tema="oscuro"] .opinion-card { border-bottom: 1px solid rgba(46,58,76,1); }
+html[data-tema="oscuro"] .btn-util { color: rgba(181,191,205,1); background: rgba(25,39,53,1); }
+html[data-tema="oscuro"] #ficha.blanco { background: rgba(23,30,43,1); border: 1.5px solid rgba(46,58,76,1); }
+html[data-tema="oscuro"] #ficha.blanco .cerrar { background: rgba(25,39,53,1); color: rgba(190,201,216,1); }
+html[data-tema="oscuro"] #dialogo { background: rgba(23,30,43,1); }
+html[data-tema="oscuro"] .cabecera-post { background: rgba(23,30,43,1); }
+html[data-tema="oscuro"] .cuerpo-post input:not([type="file"]), html[data-tema="oscuro"] .cuerpo-post textarea { border: 1.5px solid rgba(46,58,76,1); background: rgba(24,31,45,1); }
+html[data-tema="oscuro"] .cuerpo-post input:focus, html[data-tema="oscuro"] .cuerpo-post textarea:focus { background: rgba(23,30,43,1); }
+html[data-tema="oscuro"] .cuerpo-post input[readonly], html[data-tema="oscuro"] .cuerpo-post textarea[readonly] { background: rgba(25,33,47,1); }
+html[data-tema="oscuro"] #contadorFotos { background: rgba(23,30,43,1); }
+html[data-tema="oscuro"] #dialogoPerfil { background: rgba(23,30,43,1); }
+html[data-tema="oscuro"] #usuario, html[data-tema="oscuro"] #codigo { border: 1.5px solid rgba(46,58,76,1); }
+html[data-tema="oscuro"] #errorPerfil { color: rgba(231,117,142,1); }
+html[data-tema="oscuro"] #btnCerrarPerfil { background: rgba(25,39,53,1); }
+html[data-tema="oscuro"] #barras i.lista { background: rgba(23,30,43,1); }
+html[data-tema="oscuro"] #barras i.activa::after { background: rgba(23,30,43,1); }
+html[data-tema="oscuro"] .modal-propio { background: rgba(23,30,43,1); }
+html[data-tema="oscuro"] #modalEnlaceInput { border: 1.5px solid rgba(46,58,76,1); }
+html[data-tema="oscuro"] .modal-botones > button:not(.principal):not(.peligro-solido) { background: rgba(25,39,53,1); }
+@media (min-width: 960px) {
+html[data-tema="oscuro"] nav button[aria-current="page"] { background: rgba(23,30,43,1); }
+}
+html[data-tema="oscuro"] .marca strong { color: rgba(163,195,239,1); }
+html[data-tema="oscuro"] .marca small { color: rgba(166,184,205,1); }
+html[data-tema="oscuro"] .cabecera-seccion .ver-todo { color: rgba(138,178,234,1); background: rgba(23,30,43,1); }
+@media (min-width: 1000px) {
+html[data-tema="oscuro"] body[data-vista="vInicio"] .barra nav button[aria-current="page"] { background: rgba(23,30,43,1); color: rgba(138,178,234,1); }
+}
+html[data-tema="oscuro"] body[data-vista="vInicio"].bajado .barra { background: rgba(23,30,43,1); }
+html[data-tema="oscuro"] body[data-vista="vInicio"].bajado .marca strong { color: rgba(163,195,239,1); }
+html[data-tema="oscuro"] body[data-vista="vInicio"].bajado .marca small { color: rgba(166,184,205,1); }
+@media (min-width: 1000px) {
+html[data-tema="oscuro"] body[data-vista="vInicio"].bajado .barra nav :is(button, .nav-extra) { color: rgba(198,222,239,1); }
+html[data-tema="oscuro"] body[data-vista="vInicio"].bajado .barra nav button[aria-current="page"] { background: rgba(27,44,56,1); color: rgba(138,178,234,1); }
+}
+html[data-tema="oscuro"] .ll-form { background: rgba(23,30,43,1); }
+html[data-tema="oscuro"] .ll-form select, html[data-tema="oscuro"] .ll-form input { background: rgba(23,30,43,1); }
+html[data-tema="oscuro"] .ruta { background: rgba(23,30,43,1); }
+html[data-tema="oscuro"] .boton-llegar { background: rgba(27,44,56,1); color: rgba(138,178,234,1); }
+html[data-tema="oscuro"] .nota { background: rgba(55,46,26,1); }

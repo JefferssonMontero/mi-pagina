@@ -4,6 +4,7 @@
   const el = (tag, texto = "", clase = "") => { const e = document.createElement(tag); e.textContent = texto; if (clase) e.className = clase; return e; };
   const enlace = (texto, url, clase = "boton-llegar") => { const a = el("a", texto, clase); a.href = url; a.target = "_blank"; a.rel = "noopener"; return a; };
   const DN = 1; // las terminales con datos están en el Distrito Nacional
+  const capital = (p) => p.c === DN || p.nombre === "Santo Domingo";
   const destinos = window.CATALOGO_RD || [];
   const prov = (c) => PROVINCIAS.find((p) => p.c === Number(c));
   const punto = (p) => `${p.lat},${p.lng}`;
@@ -56,6 +57,19 @@
     return caja;
   }
 
+  // El mismo servicio en sentido contrario; las horas publicadas son las de salida desde Santo Domingo
+  function regreso(s, o) {
+    const t = datos.terminales[s.terminal];
+    const caja = el("article", "", "ruta");
+    caja.append(el("h3", `${t.empresa}: ${s.lugar} → Santo Domingo`),
+      el("p", `La empresa conecta ${s.lugar} con ${t.nombre} (${t.direccion}). Horario y punto de salida desde ${o.nombre}: confírmalos por teléfono.`));
+    const botones = el("div", "", "botones-llegar");
+    botones.append(enlace("Buscar la parada", "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(`${t.empresa === "Guaguas de ruta" ? "parada de guaguas" : t.empresa} ${s.lugar}`)));
+    if (t.telefono) botones.append(enlace(`Llamar ${t.telefono}`, "tel:" + t.telefono));
+    caja.append(botones, fuente(s.fuente));
+    return caja;
+  }
+
   function buscar() {
     const o = prov($("llOrigen").value);
     const d = prov($("llDestino").value);
@@ -74,11 +88,22 @@
     carro.append(el("h3", "En vehículo propio, taxi o transporte privado"), el("p", "Ruta por carretera calculada por Google Maps. No indica que exista un autobús."), enlace("Ver ruta e indicaciones", maps(origen, final)));
     partes.push(carro);
 
-    const servicios = o.c === DN ? datos.servicios.filter((s) => s.destino === d.nombre) : [];
-    if (servicios.length) partes.push(el("h3", "Autobuses y guaguas", "subtitulo"), ...servicios.map((s) => tarjeta(s, origen, final)));
-    else partes.push(el("p", o.c === d.c
-      ? "Origen y destino están en la misma provincia."
-      : "No tenemos un autobús confirmado para este trayecto. Puede requerir transbordo: consulta directamente en la terminal más cercana.", "nota"));
+    const desdeSD = capital(d) ? [] : datos.servicios.filter((s) => s.destino === d.nombre);
+    const haciaSD = capital(o) ? [] : datos.servicios.filter((s) => s.destino === o.nombre);
+    const titulo = (t) => el("h3", t, "subtitulo");
+    if (o.c === d.c) partes.push(el("p", "Origen y destino están en la misma provincia: pregunta por las guaguas locales.", "nota"));
+    else if (capital(o) && desdeSD.length) partes.push(titulo("Autobuses y guaguas"), ...desdeSD.map((s) => tarjeta(s, origen, final)));
+    else {
+      if (haciaSD.length) partes.push(titulo(`${capital(d) ? "Viaje" : "Paso 1"}: de ${o.nombre} a Santo Domingo`), ...haciaSD.map((s) => regreso(s, o)));
+      if (!capital(o) && !capital(d) && desdeSD.length) partes.push(titulo(`Paso 2: de Santo Domingo a ${d.nombre}`), ...desdeSD.map((s) => tarjeta(s, "Santo Domingo, República Dominicana", final)));
+      partes.push(el("p", haciaSD.length || desdeSD.length
+        ? "Puede existir una guagua directa que no tenemos registrada: pregunta en la parada más cercana."
+        : "No tenemos un autobús confirmado para este trayecto. Consulta en la parada más cercana.", "nota"));
+    }
+    const verP = el("button", `🚌 Ver paradas de ${o.nombre} en el mapa`, "boton-llegar");
+    verP.type = "button";
+    verP.onclick = () => window.verParadasEnMapa(o.c);
+    partes.push(verP);
     caja.replaceChildren(...partes);
   }
 
@@ -95,7 +120,7 @@
     const b = e.target.closest("[data-llegar]");
     if (b) { e.preventDefault(); abrir(b.dataset.llegar); }
   });
-  fetch("transporte.json?v=18").then((r) => r.json()).then((d) => {
+  fetch("transporte.json?v=19").then((r) => r.json()).then((d) => {
     datos = d;
     $("llTerminales").replaceChildren(...Object.values(d.terminales).map((t) => {
       const f = el("details", "", "ruta");

@@ -926,5 +926,47 @@ window.CATALOGO_RD = [
                           "alt":  "Paisaje del lago Enriquillo"
                       }
                   ]
+    },
+{
+    "id": "bocachica",
+    "nombre": "Playa de Boca Chica",
+    "cat": "playas",
+    "c": 32,
+    "lng": -69.6064,
+    "lat": 18.4497,
+    "ubicacion": "Boca Chica, a unos 30 km al este de Santo Domingo",
+    "icono": "🏖️",
+    "tagline": "La playa de fin de semana de la capital.",
+    "descripcion": "Playa muy visitada los fines de semana y días festivos, a unos 30 km al este de Santo Domingo. La ubicación en el mapa es aproximada.",
+    "popular": true,
+    "recomendado": true,
+    "fotos": [],
+    "visita": {
+        "duracion": "Varía",
+        "mejorEpoca": "Todo el año",
+        "comoLlegar": "Usa «Cómo llegar» para ver la ruta.",
+        "consejo": "Confirma horarios y condiciones antes de salir."
     }
+},
+{
+    "id": "mirabal",
+    "nombre": "Casa Museo Hermanas Mirabal",
+    "cat": "historicos",
+    "c": 19,
+    "lng": -70.4,
+    "lat": 19.378,
+    "ubicacion": "Conuco, cerca de Salcedo (ubicación aproximada)",
+    "icono": "🏛️",
+    "tagline": "La casa que guarda la memoria de Patria, Minerva y María Teresa.",
+    "descripcion": "Segunda residencia de la familia Mirabal, abierta como museo en 1994. Exhibe objetos personales de las hermanas y en su jardín descansan sus restos junto a los de Manolo Tavárez Justo. La ubicación en el mapa es aproximada: confirma la ruta antes de ir.",
+    "popular": false,
+    "recomendado": true,
+    "fotos": [],
+    "visita": {
+        "duracion": "Varía",
+        "mejorEpoca": "Todo el año",
+        "comoLlegar": "Usa «Cómo llegar» para ver la ruta.",
+        "consejo": "Confirma horarios y condiciones antes de salir."
+    }
+}
 ];
