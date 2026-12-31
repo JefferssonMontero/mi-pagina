@@ -1148,13 +1148,13 @@ function pintarInicio() {
   }));
 }
 
-fetch("provincias.geojson?v=17").then((r) => r.json()).then((datos) => {
+fetch("provincias.geojson?v=18").then((r) => r.json()).then((datos) => {
   geo = datos;
   if (mapa?.getLayer("satelite")) capasProvincias(mapa.getStyle().layers.find((x) => x.type === "symbol")?.id);
   actualizarProvincias();
 }).catch(() => avisar("No se pudieron cargar las provincias."));
 
-fetch("rd-contorno.geojson?v=17").then((r) => r.json()).then((datos) => {
+fetch("rd-contorno.geojson?v=18").then((r) => r.json()).then((datos) => {
   rdContorno = datos;
   capaMascaraRD();
 }).catch(() => {});

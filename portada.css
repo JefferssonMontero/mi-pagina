@@ -81,3 +81,29 @@ body[data-vista="vInicio"].bajado .marca small { color: #4b6584; }
   body[data-vista="vInicio"].bajado .barra nav :is(button, .nav-extra) { color: #10283a; }
   body[data-vista="vInicio"].bajado .barra nav button[aria-current="page"] { background: #e6f4fd; color: #0b57c2; }
 }
+
+/* ---------- Cómo llegar ---------- */
+.acceso-llegar { display: flex; flex-direction: column; align-items: center; width: min(420px, calc(100% - 32px)); margin: 14px auto 0; padding: 12px; background: #0b57c2; color: #fff; border-radius: 18px; }
+.acceso-llegar span { font-size: 0.78rem; opacity: 0.85; }
+.llegar { max-width: 720px; margin: 0 auto; text-align: left; }
+.llegar h2 { text-align: center; margin: 6px 0 14px; }
+.ll-form { display: grid; gap: 10px; padding: 16px; background: #fff; border-radius: 22px; box-shadow: var(--sombra); }
+.ll-form label { display: grid; gap: 4px; font-size: 0.8rem; font-weight: 700; }
+.ll-form select, .ll-form input { width: 100%; min-height: 46px; padding: 8px 12px; border: 1px solid var(--linea); border-radius: 14px; background: #fff; font: inherit; }
+.ruta { margin-top: 12px; padding: 16px; background: #fff; border-radius: 20px; box-shadow: var(--sombra); }
+.ruta h3 { text-align: left; font-size: 1rem; }
+.ruta p { margin: 6px 0; font-size: 0.88rem; }
+.ruta summary { font-weight: 700; cursor: pointer; }
+.ruta dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 10px 0; font-size: 0.85rem; }
+.ruta dt { color: var(--suave); }
+.ruta dd { margin: 0; font-weight: 600; }
+.botones-llegar { display: flex; flex-wrap: wrap; gap: 8px; }
+.boton-llegar { display: inline-block; padding: 10px 14px; border-radius: 999px; background: #e6f4fd; color: #0b57c2; font-size: 0.82rem; font-weight: 700; text-decoration: none; }
+.ruta .fuente, .fuente { font-size: 0.72rem; color: var(--suave); margin: 6px 0 0; }
+.subtitulo { margin: 20px 0 0; text-align: center; }
+.nota { margin-top: 12px; padding: 14px; border-radius: 16px; background: #fff7e6; font-size: 0.88rem; }
+@media (min-width: 620px) { .ll-form { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1000px) and (max-width: 1250px) { nav .nav-extra, nav button { padding: 0 6px; font-size: 0.74rem; } nav svg { display: none; } }
+.llegar { padding: 0 14px; }
+.ll-form { overflow: hidden; }
+@media (min-width: 1000px) { nav .nav-extra[data-llegar] { order: 5; } }

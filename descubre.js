@@ -684,6 +684,7 @@
 
             <section class="det-bloque">
               <h3>Ubicación en el mapa</h3>
+              <button type="button" class="acceso-llegar" data-llegar="${esc(l.id)}"><b>Cómo llegar</b><span>Desde tu provincia</span></button>
               <div id="mapaDetalle" class="mapa-interno" aria-label="Mapa con la ubicación de ${esc(l.nombre)}"></div>
               <div class="mapa-botones-fila">
                 <button type="button" class="mpm-principal" id="btnAbrirMapaDetalle">Abrir en el mapa</button>

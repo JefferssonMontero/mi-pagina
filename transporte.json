@@ -1,0 +1,35 @@
+{
+  "actualizado": "2026-12-30",
+  "fuentes": {
+    "caribe": { "nombre": "Web oficial de Caribe Tours", "url": "https://caribetours.com.do/contacto/", "fecha": "2026-12-30" },
+    "guagualine": { "nombre": "Guagualine (agencia independiente, no oficial)", "url": "https://guagualine.com/terminal/caribe-tours-sd/", "fecha": "2026-11-19" },
+    "mercado": { "nombre": "Revista Mercado (artículo sobre el 24 de diciembre)", "url": "https://revistamercado.do/money-invest/daily-news/terminales-de-autobuses-rd-24-de-diciembre-ultima-salida-precios/", "fecha": "2026-12-24" },
+    "bavaro": { "nombre": "Web oficial de Expreso Bávaro", "url": "https://www.expresobavaro.com/contacto-expreso-bavaro", "fecha": "2026-12-30" }
+  },
+  "terminales": {
+    "caribe": { "empresa": "Caribe Tours", "nombre": "Terminal principal", "direccion": "Av. 27 de Febrero esq. Leopoldo Navarro, Santo Domingo", "telefono": "809-221-4422", "web": "https://caribetours.com.do/#horariosTable_global", "fuente": "caribe" },
+    "metro": { "empresa": "Metro Servicios Turísticos", "nombre": "Terminal Churchill", "direccion": "Terminal Metro, Av. Winston Churchill, Santo Domingo", "telefono": "809-227-0101", "web": "http://metroserviciosturisticos.com/", "fuente": "mercado" },
+    "bavaro": { "empresa": "Expreso Bávaro", "nombre": "Estación 1 (Santo Domingo)", "direccion": "Calle Juan Sánchez Ramírez cerca de Av. Máximo Gómez, Santo Domingo", "telefono": "809-682-9670", "web": "https://www.expresobavaro.com/", "fuente": "bavaro" },
+    "este": { "empresa": "Guaguas de ruta", "nombre": "Parada Parque Enriquillo", "direccion": "Parque Enriquillo, Santo Domingo", "fuente": "mercado" },
+    "km9": { "empresa": "Guaguas de ruta", "nombre": "Parada Kilómetro 9", "direccion": "Kilómetro 9, Autopista Duarte, Santo Domingo", "fuente": "mercado" }
+  },
+  "servicios": [
+    { "terminal": "caribe", "destino": "Samaná", "lugar": "Samaná", "primera": "07:00", "ultima": "16:30", "salidas": 8, "duracion": "2 h 45 min a 5 h 30 min", "fuente": "guagualine" },
+    { "terminal": "caribe", "destino": "Puerto Plata", "lugar": "Puerto Plata", "primera": "07:00", "ultima": "18:00", "salidas": 23, "duracion": "3 h 30 min a 4 h 30 min", "fuente": "guagualine" },
+    { "terminal": "caribe", "destino": "Puerto Plata", "lugar": "Sosúa", "primera": "07:00", "ultima": "18:00", "salidas": 23, "duracion": "4 h 10 min a 5 h 10 min", "fuente": "guagualine" },
+    { "terminal": "caribe", "destino": "Santiago", "lugar": "Santiago", "primera": "07:00", "ultima": "18:00", "salidas": 24, "duracion": "1 h 30 min a 3 h", "precio": "RD$450", "fuentePrecio": "mercado", "fuente": "guagualine" },
+    { "terminal": "caribe", "destino": "La Vega", "lugar": "La Vega", "primera": "07:00", "ultima": "18:00", "salidas": 28, "duracion": "45 min a 1 h 45 min", "fuente": "guagualine" },
+    { "terminal": "caribe", "destino": "La Vega", "lugar": "Jarabacoa", "primera": "07:00", "ultima": "18:00", "salidas": 8, "duracion": "2 h 30 min", "fuente": "guagualine" },
+    { "terminal": "caribe", "destino": "La Vega", "lugar": "Constanza", "primera": "07:00", "ultima": "16:00", "salidas": 2, "duracion": "3 h", "fuente": "guagualine" },
+    { "terminal": "caribe", "destino": "Barahona", "lugar": "Barahona", "primera": "10:00", "ultima": "13:45", "salidas": 2, "duracion": "3 h 30 min", "fuente": "guagualine" },
+    { "terminal": "caribe", "destino": "María Trinidad Sánchez", "lugar": "Nagua", "primera": "09:00", "ultima": "14:00", "salidas": 2, "duracion": "2 h 30 min", "fuente": "guagualine" },
+    { "terminal": "caribe", "destino": "María Trinidad Sánchez", "lugar": "Río San Juan", "primera": "07:00", "ultima": "16:00", "salidas": 4, "duracion": "3 h 30 min", "fuente": "guagualine" },
+    { "terminal": "metro", "destino": "Santiago", "lugar": "Santiago", "precio": "RD$475", "fuentePrecio": "mercado", "fuente": "mercado" },
+    { "terminal": "metro", "destino": "Puerto Plata", "lugar": "Puerto Plata", "precio": "RD$550", "fuentePrecio": "mercado", "fuente": "mercado" },
+    { "terminal": "metro", "destino": "Puerto Plata", "lugar": "Sosúa", "precio": "RD$575", "fuentePrecio": "mercado", "fuente": "mercado" },
+    { "terminal": "bavaro", "destino": "La Altagracia", "lugar": "Bávaro - Punta Cana", "fuente": "bavaro", "llegada": "Cruce de Friusa (809-552-1678) o Cruce de Verón, Plaza Sitrabapu (809-455-1473)" },
+    { "terminal": "este", "destino": "La Altagracia", "lugar": "Higüey", "precio": "RD$500", "fuentePrecio": "mercado", "fuente": "mercado" },
+    { "terminal": "este", "destino": "La Altagracia", "lugar": "Bávaro - Punta Cana", "precio": "RD$600", "fuentePrecio": "mercado", "fuente": "mercado" },
+    { "terminal": "km9", "destino": "María Trinidad Sánchez", "lugar": "Nagua", "precio": "RD$350", "fuentePrecio": "mercado", "fuente": "mercado" }
+  ]
+}
